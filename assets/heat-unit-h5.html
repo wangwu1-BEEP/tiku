@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>教科版五年级下册第四单元《热》题库生成系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            background: linear-gradient(135deg, #ff6b6b 0%, #feca57 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .header {
+            text-align: center;
+            padding-bottom: 25px;
+            border-bottom: 3px solid #ff6b6b;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            color: #ff6b6b;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header .subtitle {
+            color: #feca57;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .unit-info {
+            background: #fff5f5;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid #ff6b6b;
+        }
+
+        .unit-info h2 {
+            color: #ff6b6b;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .topic-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .topic-btn {
+            padding: 15px;
+            border: 2px solid #ff6b6b;
+            background: white;
+            color: #ff6b6b;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .topic-btn:hover {
+            background: #ff6b6b;
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(255,107,107,0.4);
+        }
+
+        .topic-btn.active {
+            background: #ff6b6b;
+            color: white;
+            box-shadow: 0 5px 15px rgba(255,107,107,0.4);
+        }
+
+        .results-area {
+            margin-top: 25px;
+        }
+
+        .result-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 2px solid #ffe0e0;
+            transition: all 0.3s;
+        }
+
+        .result-card:hover {
+            box-shadow: 0 5px 20px rgba(255,107,107,0.2);
+        }
+
+        .result-card h3 {
+            color: #ff6b6b;
+            margin-bottom: 12px;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .result-card .content {
+            padding: 15px;
+            background: #fff5f5;
+            border-radius: 10px;
+            border-left: 4px solid #ff6b6b;
+            line-height: 1.8;
+            color: #333;
+        }
+
+        .question-card .content {
+            background: linear-gradient(135deg, #fff5f5 0%, #ffe8e8 100%);
+            border-left-color: #ff6b6b;
+            font-size: 16px;
+            white-space: pre-wrap;
+        }
+
+        .answer-card .content {
+            background: linear-gradient(135deg, #f0fff4 0%, #e8ffe8 100%);
+            border-left-color: #38ef7d;
+        }
+
+        .feedback-card .content {
+            background: linear-gradient(135deg, #f0f8ff 0%, #e8f4ff 100%);
+            border-left-color: #4facfe;
+            font-size: 15px;
+            white-space: pre-wrap;
+        }
+
+        .teacher-card .content {
+            background: linear-gradient(135deg, #fff5eb 0%, #ffe8d0 100%);
+            border-left-color: #ffa726;
+            white-space: pre-wrap;
+        }
+
+        .remedial-card .content {
+            background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);
+            border-left-color: #9e9e9e;
+        }
+
+        .practice-item {
+            padding: 12px;
+            margin-bottom: 12px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #ffcccc;
+        }
+
+        .practice-number {
+            display: inline-block;
+            background: #ff6b6b;
+            color: white;
+            width: 30px;
+            height: 30px;
+            line-height: 30px;
+            text-align: center;
+            border-radius: 50%;
+            margin-right: 10px;
+            font-weight: 600;
+        }
+
+        .knowledge-point {
+            display: inline-block;
+            background: #feca57;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-right: 8px;
+            margin-bottom: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            .header h1 {
+                font-size: 22px;
+            }
+            .topic-btn {
+                padding: 10px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔥 教科版五年级下册第四单元《热》</h1>
+            <div class="subtitle">题库生成与智能讲评系统 · 温和引导型教学</div>
+        </div>
+
+        <div class="unit-info">
+            <h2>📚 单元知识点概览</h2>
+            <div style="margin-top: 10px;">
+                <span class="knowledge-point">热传导</span>
+                <span class="knowledge-point">热对流</span>
+                <span class="knowledge-point">热辐射</span>
+                <span class="knowledge-point">保温原理</span>
+                <span class="knowledge-point">散热方法</span>
+                <span class="knowledge-point">热的良导体</span>
+                <span class="knowledge-point">热的不良导体</span>
+            </div>
+        </div>
+
+        <div style="margin-top: 20px;">
+            <h2 style="color: #ff6b6b; margin-bottom: 15px;">🎯 选择知识点生成题目</h2>
+            <div class="topic-selector">
+                <button class="topic-btn active" onclick="showExample('conduction')">热传导现象</button>
+                <button class="topic-btn" onclick="showExample('convection')">热对流实验</button>
+                <button class="topic-btn" onclick="showExample('radiation')">热辐射应用</button>
+                <button class="topic-btn" onclick="showExample('insulation')">保温与散热</button>
+                <button class="topic-btn" onclick="showExample('materials')">热的良导体与不良导体</button>
+                <button class="topic-btn" onclick="showExample('application')">生活中的热现象</button>
+            </div>
+        </div>
+
+        <div class="results-area" id="resultsArea">
+            <!-- 动态显示内容 -->
+        </div>
+    </div>
+
+    <script>
+        // 预设示例数据 - 教科版五年级下册第四单元《热》
+        const examples = {
+            conduction: {
+                question: "【热传导现象】\n在寒冷的冬天，小明用手触摸教室里的铁门和木门，发现铁门感觉更冷。下列说法正确的是（ ）\n\nA. 铁门的温度比木门更低\nB. 铁门比木门传热更快\nC. 铁门吸收了更多的热量\nD. 铁门的热量流失了",
+                answer: "正确答案：B\n\n【解析】\n铁门和木门在同一教室里，长时间放置后温度相同（都接近室温）。但铁是热的良导体，传热速度比木头（热的不良导体）快得多。当手接触铁门时，手上的热量迅速传到铁门上，手部温度下降快，所以感觉更\"冷\"。\n\n【错误选项分析】\n• A选项：错误！在同一环境中，铁门和木门温度相同，并非铁门温度更低\n• C选项：错误！热量传递方向是从高温到低温，不是\"吸收\"\n• D选项：错误！热量是能量传递的概念，不能说\"流失\"",
+                feedback: "【温和引导型讲评 - 儿童化语言】\n\n亲爱的小科学家，你积极思考的态度真棒！🌟\n\n咦？你觉得铁门\"温度更低\"（选了A）？这个想法特别直观！就像冬天摸金属物品总觉得更凉一样~\n\n但是咱们再想想：铁门和木门都在同一个教室里待了好久好久，它们会不会像好朋友一样，温度变得一样啦？🤝\n\n✨ 小秘密揭秘：手感觉\"冷\"，其实是热量在\"搬家\"！\n热量就像你口袋里的暖宝宝，铁门是个\"急性子\"小朋友，嗖嗖地就把暖宝宝拿走了；木门是个\"慢性子\"小朋友，慢慢才拿一点点。\n\n所以你的手感觉\"暖宝宝被抢空了\"，才觉得特别冷！\n\n💡 重新思考：到底是铁门真的\"温度低\"，还是它\"拿热量太快\"呢？\n\n【认知引导】\n想象一下：如果铁门真的温度更低，那把它放在太阳下晒一整天，会不会永远比木门冷呢？试试在课间观察一下！🔍",
+                teacherNotes: "【教师教学建议】\n\n📌 核心概念强化：\n\"温度相同≠感觉相同\"，关键在于传热速度差异\n\n📌 课堂演示实验：\n1. 准备铁块和木块（室温下放置2小时以上）\n2. 让学生用手背交替贴近（不直接接触）感受\n3. 用温度计测量，证明两者温度相同\n4. 讨论：为什么感觉不同？引出热传导概念\n\n📌 生活实例拓展：\n• 冬天坐公交车，金属座椅比塑料座椅感觉更凉\n• 夏天摸金属栏杆比木栏杆更烫\n• 热水壶的手柄用木头或塑料制成\n\n📌 迷思概念纠正：\n学生容易混淆\"温度\"和\"热量\"概念，需明确：\n- 温度是物体冷热程度（用温度计测量）\n- 热量是能量传递过程（从高温传到低温）",
+                remedial: [
+                    "妈妈用铁锅煮汤圆时，把金属汤勺放在锅里，过一会儿摸勺柄会觉得烫。请画出热量传递路径：火焰→___→___→___→勺柄",
+                    "为什么冬天穿羽绒服保暖？羽绒服里的空气是热的___导体，像一个\"懒洋洋\"的小家伙，能___热量流失。",
+                    "设计实验：准备铜棒、铁棒、玻璃棒，用酒精灯加热一端，预测哪根棒另一端最先变热，并说明理由。"
+                ]
+            },
+            convection: {
+                question: "【热对流实验】\n实验室里，老师用酒精灯加热烧杯底部的水，滴入几滴红墨水后，观察到红墨水在水中循环流动。下列说法正确的是（ ）\n\nA. 红墨水被酒精灯的热气推动了\nB. 底部热水上升，上部冷水下降形成对流\nC. 红墨水分子在跳舞\nD. 水被烧开就自动翻滚",
+                answer: "正确答案：B\n\n【解析】\n这是典型的热对流现象。烧杯底部的水被加热后，温度升高，密度变小（变轻），向上流动；上部冷水温度低，密度大（变重），向下流动补充。这样就形成了水的循环流动，红墨水跟随水流循环，看起来像在\"翻滚\"。\n\n【错误选项分析】\n• A选项：错误！不是热气推动，是水自身的温度差异和密度变化造成\n• C选项：错误！这是形象比喻，不是科学解释\n• D选项：错误！这是现象描述，没有解释科学原理",
+                feedback: "【温和引导型讲评 - 儿童化语言】\n\n小小科学家，你的想象力真丰富！🌈\n\n咦~你选了C，觉得红墨水分子在跳舞？这个想法超级有创意！就像一场热闹的水分子舞会呢！💃\n\n不过呀，咱们再用科学家的\"侦探眼睛\"看看：为什么红墨水偏偏在底部加热的地方开始\"跳舞\"呢？而且总是在中间往上、四周往下这样循环？🎯\n\n✨ 科学小秘密：热量让水变\"轻\"了！\n就像热气球🎈，热空气轻飘飘往上飞；冷水重重的，像石头一样往下沉。它们像接力赛一样，不停地循环！\n\n💡 实验观察建议：\n回家煮粥或煮开水时，仔细观察：\n• 水从哪里开始翻滚？（锅底）\n• 翻滚的方向？（中间往上，四周往下）\n• 像不像一个不停转动的\"漩涡\"？🌀\n\n【认知引导】\n现在你知道了吧？不是\"分子跳舞\"，而是\"热水上升、冷水下降\"在对流！你离热学小侦探又近了一步！🔍",
+                teacherNotes: "【教师教学建议】\n\n📌 实验改进方案：\n1. 使用透明玻璃烧杯，便于观察\n2. 加热前先静置5分钟，让水温均匀\n3. 用长滴管在底部缓慢滴入红墨水\n4. 观察时间：持续加热3-5分钟，记录循环路径\n\n📌 对流路径分析：\n• 加热点：底部中心（温度最高）\n• 上升路径：中心向上\n• 下降路径：四周向下\n• 循环特征：持续循环直到热量平衡\n\n📌 生活实例连接：\n• 空调制冷：冷风向下吹，房间温度均匀\n• 暖气片位置：安装在窗户下方，热空气上升形成对流\n• 热水器原理：底部加热，热水上升\n\n📌 科学素养培养：\n引导学生学会观察现象→提出问题→实验验证→得出结论",
+                remedial: [
+                    "房间里暖气片应该安装在什么位置？为什么？请画出空气对流示意图。",
+                    "夏天打开冰箱门，为什么感觉冷气往下飘？用热对流原理解释。",
+                    "设计实验：比较水和油的对流速度，预测哪种液体对流更快，并说明理由。"
+                ]
+            },
+            radiation: {
+                question: "【热辐射应用】\n夏天，小明站在太阳下，感觉非常热。下列关于热辐射的说法，正确的是（ ）\n\nA. 太阳的热量通过空气传到了小明身上\nB. 太阳的热量直接传到了小明身上，不需要介质\nC. 小明吸收了太阳的热量\nD. 太阳把温度传给了小明",
+                answer: "正确答案：B\n\n【解析】\n太阳的热量是通过热辐射方式传递的。热辐射不需要介质（空气、水等），热量直接从太阳以辐射波的形式传播到地球上。这与热传导（需要直接接触）和热对流（需要流体介质）不同。\n\n【错误选项分析】\n• A选项：错误！热辐射不需要介质，不是通过空气传递\n• C选项：错误！热量是传递过程，不是\"吸收\"\n• D选项：错误！温度是物体属性，不能\"传递\"",
+                feedback: "【温和引导型讲评 - 儿童化语言】\n\n小小科学家，你感受到了太阳的温暖！☀️\n\n咦？你选了A，觉得热量\"通过空气传过来\"？这个想法很符合日常经验呢！\n\n但是咱们想想：太空里几乎没有空气，宇航员在太空站外工作时，太阳照样让他们感觉超级热！这说明什么？🤔\n\n✨ 科学小秘密：太阳是个\"超级魔术师\"！\n它不用任何帮手（空气、水、金属），就能把热量\"射\"到很远的地方，像魔法光束一样！这就是热辐射！🎯\n\n💡 对比三种传热方式：\n• 热传导：像接力赛，需要手拉手（接触）\n• 热对流：像游泳比赛，需要水或空气（流体）\n• 热辐射：像射箭比赛，不需要任何东西！🏹\n\n【认知引导】\n想象一下：在真空里（完全没有空气），太阳的热量还能传过来吗？答案是：能！这就是热辐射的神奇之处！\n\n现在重新思考：太阳的热量是怎么传到你身上的呢？🔍",
+                teacherNotes: "【教师教学建议】\n\n📌 三种传热方式对比：\n| 方式 | 是否需要介质 | 是否需要接触 | 例子 |\n|------|-------------|-------------|------|\n| 热传导 | 需要 | 需要 | 手摸热水杯 |\n| 热对流 | 需要 | 不需要 | 烧开水 |\n| 热辐射 | 不需要 | 不需要 | 太阳晒 |\n\n📌 实验演示：\n1. 在真空中加热灯泡，观察热量传递\n2. 使用热成像仪观察辐射热量分布\n3. 对比阳光下和阴影下的温度差异\n\n📌 生活实例：\n• 烤火取暖：热量辐射到身体\n• 微波炉加热：电磁辐射传递热量\n• 红外线取暖器：辐射热量\n\n📌 科学概念强化：\n明确区分\"热量\"和\"温度\"的概念，避免混淆",
+                remedial: [
+                    "站在火堆旁边感觉热，这是什么传热方式？和太阳晒有什么相似之处？",
+                    "为什么宇航服需要隔热层？在太空里热量是怎么传递的？",
+                    "比较三种传热方式：热传导、热对流、热辐射，各举一个生活例子。"
+                ]
+            },
+            insulation: {
+                question: "【保温与散热】\n冬天，妈妈用保温杯装热水，热水可以保温很长时间。下列关于保温杯原理的说法，正确的是（ ）\n\nA. 保温杯能阻止热量传递\nB. 保温杯能减少热量传递速度\nC. 保温杯能让热水温度不变\nD. 保温杯能吸收热量",
+                answer: "正确答案：B\n\n【解析】\n保温杯不能完全阻止热量传递，而是通过特殊设计大大减慢热量传递速度。保温杯通常采用双层结构，中间有真空层（阻止热传导和对流），内壁有反光涂层（减少热辐射），从而延缓热量流失，达到保温效果。\n\n【错误选项分析】\n• A选项：错误！热量传递无法完全阻止，只是速度变慢\n• C选项：错误！温度会缓慢下降，只是速度慢\n• D选项：错误！保温杯不是吸收热量，而是减少热量流失",
+                feedback: "【温和引导型讲评 - 儿童化语言】\n\n小小科学家，你观察到保温杯的秘密啦！🌟\n\n咦？你选了A，觉得保温杯能\"阻止\"热量传递？这个想法很有逻辑呢！\n\n但是咱们想想：如果保温杯真的能完全\"阻止\"热量传递，那热水会不会永远保持同样的温度呢？实际上，过了一整天，保温杯里的水还是变凉了一些哦~🤔\n\n✨ 科学小秘密：保温杯是个\"慢吞吞\"的守护者！\n它不能完全拦住热量，但能像慢跑一样，让热量\"慢慢慢慢\"地流失！就像你跑步时，穿厚衣服跑得慢，热量流失也慢！🏃\n\n💡 保温杯的三层防护：\n• 真空层：没有空气，热传导和热对流都很难（像真空隧道）\n• 反光涂层：像镜子，把热辐射反射回去\n• 密封盖：阻止热对流和热传导\n\n【认知引导】\n想象一下：保温杯里的热水，温度是慢慢下降的，不是突然变凉。这说明热量传递并没有完全停止，只是变得超级慢！\n\n现在重新思考：保温杯是\"阻止\"还是\"减慢\"热量传递呢？🔍",
+                teacherNotes: "【教师教学建议】\n\n📌 保温原理分解：\n1. 真空层：消除热传导和热对流的介质\n2. 反光涂层：减少热辐射吸收\n3. 密封设计：阻止空气对流\n\n📌 实验对比：\n准备三个杯子：\n• 普通玻璃杯\n• 单层金属杯\n• 保温杯\n同时倒入80°C热水，每隔10分钟测量温度，绘制温度变化曲线\n\n📌 保温与散热对比：\n• 保温：减慢热量流失（保温杯、羽绒服）\n• 散热：加快热量流失（散热片、风扇）\n\n📌 生活实例拓展：\n• 羽绒服保温原理\n• 冰箱散热片设计\n• 电脑CPU散热风扇\n\n📌 科学思维培养：\n引导学生理解\"减慢\"不是\"停止\"，培养精准科学表达",
+                remedial: [
+                    "为什么夏天穿浅色衣服更凉爽，冬天穿深色衣服更暖和？这与热辐射有什么关系？",
+                    "设计实验：比较保温杯、普通杯子、金属杯子的保温效果，记录温度变化曲线。",
+                    "冰箱背后的散热片为什么要涂成黑色？这有利于散热还是保温？"
+                ]
+            },
+            materials: {
+                question: "【热的良导体与不良导体】\n下列材料中，属于热的良导体的是（ ）\n\nA. 木头\nB. 塑料\nC. 铜\nD. 空气",
+                answer: "正确答案：C\n\n【解析】\n铜是金属，属于热的良导体，传热速度快。木头、塑料、空气都是热的不良导体，传热速度慢。热的良导体常用于需要快速传热的场景（如锅具、散热片），热的不良导体常用于保温或隔热场景（如保温材料、锅把手）。\n\n【错误选项分析】\n• A选项：错误！木头是热的不良导体\n• B选项：错误！塑料是热的不良导体\n• D选项：错误！空气是热的不良导体（静止时）",
+                feedback: "【温和引导型讲评 - 儿童化语言】\n\n小小材料学家，你在分类材料啦！🔬\n\n咦？你选了A，觉得木头是热的良导体？咱们回忆一下：冬天摸木头感觉怎么样？是不是比摸铁感觉暖一些？🤔\n\n✨ 科学小秘密：材料有\"急性子\"和\"慢性子\"！\n• 热的良导体（急性子）：金属类（铜、铁、铝），传热超快！\n• 热的不良导体（慢性子）：木头、塑料、空气，传热超慢！\n\n💡 生活观察：\n• 热水壶的壶身用金属（良导体）→快速传热\n• 热水壶的手柄用塑料（不良导体）→防止烫手\n• 煎锅用铁制（良导体）→快速加热\n• 煎锅的手柄用木头（不良导体）→安全抓握\n\n【认知引导】\n想象一下：如果热水壶的手柄用金属（良导体）做，会发生什么？手柄会迅速变烫，容易烫伤手！所以设计师聪明地选择了塑料（不良导体）！\n\n现在重新思考：铜、木头、塑料、空气，谁是\"急性子\"传热高手呢？🔍",
+                teacherNotes: "【教师教学建议】\n\n📌 材料分类实验：\n准备多种材料：铜棒、铁棒、木棒、塑料棒、玻璃棒\n用酒精灯加热一端，用温度计测量另一端温度变化速度\n记录表格：材料类型 | 传热时间 | 传热速度\n\n📌 良导体应用：\n• 锅具：快速加热食物\n• 散热片：快速散失热量\n• 暖气管：快速传递热量\n\n📌 不良导体应用：\n• 保温材料：减慢热量流失\n• 锅手柄：防止烫手\n• 冬季服装：保持体温\n\n📌 对比表格制作：\n引导学生制作\"热的良导体与不良导体对比表\"，培养分类思维\n\n📌 生活实例收集：\n让学生观察家中物品，分类哪些用良导体、哪些用不良导体，并思考原因",
+                remedial: [
+                    "观察家里的厨房用具，哪些部分用金属（良导体），哪些部分用木头或塑料（不良导体），说明设计原因。",
+                    "为什么羽绒服保暖？羽绒服里的空气是热的良导体还是不良导体？",
+                    "设计实验：比较铜、铁、铝三种金属的传热速度，预测哪种传热最快。"
+                ]
+            },
+            application: {
+                question: "【生活中的热现象】\n下列生活现象中，主要利用热传导原理的是（ ）\n\nA. 烧开水时水翻滚\nB. 用铁锅炒菜\nC. 站在太阳下感觉热\nD. 冰箱制冷",
+                answer: "正确答案：B\n\n【解析】\n用铁锅炒菜主要利用热传导原理。火焰直接接触锅底，热量通过锅底传导到锅身，再传导到食物。烧开水时的翻滚是热对流，站在太阳下感觉热是热辐射，冰箱制冷涉及热对流和热传导综合作用。\n\n【错误选项分析】\n• A选项：错误！烧开水翻滚是热对流现象\n• C选项：错误！太阳晒是热辐射现象\n• D选项：错误！冰箱制冷涉及多种传热方式",
+                feedback: "【温和引导型讲评 - 儿童化语言】\n\n小小生活观察家，你在分析生活现象啦！🏠\n\n咦？你选了A，觉得烧开水是热传导？咱们回忆一下实验：红墨水在水里循环流动，像跳舞一样，这是什么现象呢？🤔\n\n✨ 三种传热方式的生活侦探：\n• 热传导：需要\"手拉手\"接触！\n  例子：手摸热水杯、铁锅炒菜、暖气片传热\n• 热对流：需要\"游泳\"的介质！\n  例子：烧开水翻滚、空调制冷、暖气对流\n• 热辐射：不需要任何东西！\n  例子：太阳晒、烤火取暖、微波炉加热\n\n💡 铁锅炒菜的秘密：\n火焰 → 锅底 → 锅身 → 食物\n每一步都是\"手拉手\"传递热量，这就是热传导！🔥\n\n【认知引导】\n想象一下：如果用玻璃锅炒菜（玻璃是热的不良导体），会发生什么？锅底很热，但食物很久才热！所以铁锅（良导体）最适合炒菜！\n\n现在重新思考：哪个现象是\"手拉手\"传递热量的呢？🔍",
+                teacherNotes: "【教师教学建议】\n\n📌 生活现象分类活动：\n让学生收集生活中的热现象，分类属于哪种传热方式\n制作海报：\"生活中的热传导、热对流、热辐射\"\n\n📌 综合实例分析：\n• 烧开水：热传导（锅底传热）+ 热对流（水循环）\n• 烤火：热辐射（火焰辐射）+ 热对流（空气流动）\n• 暖气片：热传导（金属传热）+ 热对流（空气循环）\n\n📌 实验验证：\n准备不同材质的杯子（铁杯、玻璃杯、塑料杯），同时倒入热水，观察哪种杯子外壁最先变热，验证热传导速度差异\n\n📌 科学思维培养：\n引导学生理解很多现象涉及多种传热方式综合作用，培养系统思维\n\n📌 生活应用讨论：\n讨论为什么选择不同材质的工具（锅、杯子、手柄）",
+                remedial: [
+                    "观察家里的暖气片工作过程，涉及哪些传热方式？画出热量传递路径图。",
+                    "夏天吹风扇感觉凉爽，这是什么原理？和热对流有什么关系？",
+                    "设计一个综合热传导、热对流、热辐射的生活现象案例，解释三种方式的作用。"
+                ]
+            }
+        };
+
+        // 显示示例内容
+        function showExample(topic) {
+            // 更新按钮状态
+            document.querySelectorAll('.topic-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // 获取示例数据
+            const data = examples[topic];
+
+            // 构建HTML内容
+            const html = `
+                <div class="result-card question-card">
+                    <h3>📝 生成的题目</h3>
+                    <div class="content">${data.question}</div>
+                </div>
+                
+                <div class="result-card answer-card">
+                    <h3>💡 答案与解析</h3>
+                    <div class="content">${data.answer}</div>
+                </div>
+                
+                <div class="result-card feedback-card">
+                    <h3>💬 温和引导型讲评（儿童化语言）</h3>
+                    <div class="content">${data.feedback}</div>
+                </div>
+                
+                <div class="result-card teacher-card">
+                    <h3>👨‍🏫 教师教学建议</h3>
+                    <div class="content">${data.teacherNotes}</div>
+                </div>
+                
+                <div class="result-card remedial-card">
+                    <h3>📚 变式练习题</h3>
+                    <div class="content">
+                        ${data.remedial.map((q, i) => `
+                            <div class="practice-item">
+                                <span class="practice-number">${i + 1}</span>
+                                ${q}
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+
+            // 更新显示区域
+            document.getElementById('resultsArea').innerHTML = html;
+        }
+
+        // 默认显示第一个示例
+        window.onload = function() {
+            const firstBtn = document.querySelector('.topic-btn');
+            firstBtn.click();
+        };
+    </script>
+</body>
+</html>

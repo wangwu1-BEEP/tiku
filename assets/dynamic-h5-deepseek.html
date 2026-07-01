@@ -416,7 +416,7 @@
                 </div>
                 <div class="config-item">
                     <label>题目数量</label>
-                    <input type="number" id="questionCount" value="1" min="1" max="3">
+                    <input type="number" id="questionCount" value="3" min="1" max="10">
                 </div>
                 <div class="config-item">
                     <label>学生答案（可选）</label>
@@ -544,22 +544,31 @@
 
             const questionType = document.getElementById('questionType').value;
             const difficulty = document.getElementById('difficulty').value;
+            const questionCount = parseInt(document.getElementById('questionCount').value) || 3;
 
             showLoading();
 
-            const prompt = `请根据以下要求生成一道科学题目：
+            const prompt = `请根据以下要求生成${questionCount}道科学题目：
 
 【知识点】教科版五年级下册第四单元《热》：${topic}
 【题型】${questionType}
 【难度】${difficulty}（适合小学五年级学生）
+【数量】${questionCount}道题目
 【要求】
 1. 题目情境要贴近学生生活，避免抽象术语
 2. 语言表达要儿童化，使用具象比喻
-3. 题目要有明确的考查目标
+3. 每道题目要有明确的考查目标
 4. 如果是选择题，提供4个选项（A/B/C/D）
 5. 如果是填空题，预留合适的空位
+6. 题目之间要有一定的差异性和覆盖面
 
-请直接输出题目内容，不要添加额外说明。`;
+请按以下格式输出：
+题目1：[题目内容]
+题目2：[题目内容]
+...
+题目${questionCount}：[题目内容]
+
+不要添加额外说明，直接输出题目内容。`;
 
             try {
                 const questionContent = await callDeepSeek(prompt);
@@ -580,125 +589,88 @@
             const questionType = document.getElementById('questionType').value;
             const difficulty = document.getElementById('difficulty').value;
             const studentAnswer = document.getElementById('studentAnswer').value.trim();
+            const questionCount = parseInt(document.getElementById('questionCount').value) || 3;
 
             showLoading();
 
             try {
-                // 步骤1：生成题目
-                const questionPrompt = `请生成一道${questionType}：
+                // 一次性生成所有内容（多道题目）
+                const allContentPrompt = `请为教科版五年级下册《热》单元生成完整的题库系统：
 
-【知识点】教科版五年级下册《热》单元：${topic}
-【难度】${difficulty}
-【要求】
-- 情境贴近生活
-- 语言儿童化
-- 明确考查目标
-- 选择题提供4选项
-
-请直接输出题目。`;
-
-                const question = await callDeepSeek(questionPrompt);
-
-                // 步骤2：生成答案解析
-                const answerPrompt = `请为以下题目生成答案和解析：
-
-【题目】${question}
-
-【要求】
-1. 提供正确答案
-2. 详细解析解题思路
-3. 如果是选择题，分析每个错误选项的迷思概念
-4. 使用儿童化语言解释
-
-请按照以下格式输出：
-正确答案：...
-解析：...`;
-
-                const answer = await callDeepSeek(answerPrompt);
-
-                // 步骤3：生成温和讲评
-                const feedbackPrompt = `请生成温和引导型讲评（儿童化语言）：
-
-【题目】${question}
-【正确答案】${answer.split('\n')[0]}
-${studentAnswer ? `【学生答案】${studentAnswer}` : ''}
-
-【讲评风格要求】
-1. 使用"三明治话术"：肯定亮点→关键疑问→启发提示
-2. 语言拟人化、儿童化（如"小秘密揭秘"、"侦探眼睛"）
-3. 避免批评性语言
-4. 使用emoji增强亲和力
-5. 引导学生自主思考，而非直接给出答案
-6. 提供认知引导（如"重新思考"、"想象一下"）
-
-请直接输出讲评内容。`;
-
-                const feedback = await callDeepSeek(feedbackPrompt);
-
-                // 步骤4：生成教师建议
-                const teacherPrompt = `请生成教师教学建议：
-
-【题目】${question}
 【知识点】${topic}
-
-【建议内容】
-1. 核心概念强化方法
-2. 课堂演示实验设计
-3. 生活实例拓展
-4. 迷思概念纠正策略
-5. 分层教学建议
-
-请按照教学实际输出具体建议。`;
-
-                const teacherNotes = await callDeepSeek(teacherPrompt);
-
-                // 步骤5：生成补救练习
-                const remedialPrompt = `请生成3道变式练习题：
-
-【原题知识点】${topic}
+【题型】${questionType}
 【难度】${difficulty}
+【数量】${questionCount}道题目
 
-【要求】
-1. 每道题针对不同认知目标
-2. 题型多样化
-3. 避免重复原题
-4. 每题说明巩固目标
+【生成要求】
+请生成${questionCount}道完整的题目，每道题目包含：
+1. 题目内容（情境贴近生活，语言儿童化）
+2. 正确答案和详细解析（儿童化解释）
+3. 温和引导型讲评（使用三明治话术：肯定亮点→关键疑问→启发提示，用emoji增强亲和力）
+4. 教师教学建议（包含实验设计、生活实例、迷思概念纠正）
+5. 3道变式练习题（针对不同认知目标，题型多样化）
 
-请按照以下格式输出：
-变式练习1：...（巩固目标：...）
-变式练习2：...（巩固目标：...）
-变式练习3：...（巩固目标：...）`;
+【输出格式】
+请严格按照以下格式输出：
 
-                const remedial = await callDeepSeek(remedialPrompt);
+==================== 题目1 ====================
+题目：[题目内容]
 
+正确答案：[答案]
+
+解析：[详细解析，如果是选择题要分析每个错误选项]
+
+讲评建议：
+[儿童化温和讲评，使用emoji]
+
+教师建议：
+[教学建议，包含实验设计等]
+
+变式练习：
+1. [变式题1]（巩固目标：...）
+2. [变式题2]（巩固目标：...）
+3. [变式题3]（巩固目标：...）
+
+==================== 题目2 ====================
+（重复上述格式）
+
+...
+
+==================== 题目${questionCount} ====================
+（重复上述格式）
+
+请确保每道题目都完整包含所有5个部分的内容。`;
+
+                const allContent = await callDeepSeek(allContentPrompt);
+                
                 // 显示所有结果
-                displayAllResults(question, answer, feedback, teacherNotes, remedial);
-
+                document.getElementById('resultsArea').innerHTML = `
+                    <div class="result-card">
+                        <div class="result-card-header">
+                            <span>📚 完整题库系统（共${questionCount}道题目）</span>
+                        </div>
+                        <div class="result-card-body">
+                            <pre style="white-space: pre-wrap; word-wrap: break-word; font-family: inherit; line-height: 1.6;">${allContent}</pre>
+                        </div>
+                    </div>
+                `;
             } catch (error) {
                 showError(error.message);
             }
         }
 
-        // 显示单个结果
+        // 显示单个结果（用于生成题目按钮）
         function displayResult(type, content) {
-            const cards = {
-                'question': {
-                    title: '📝 生成的题目',
-                    class: 'question-card'
-                }
-            };
-
-            const card = cards[type];
             const html = `
-                <div class="result-card ${card.class}">
-                    <h3>${card.title}</h3>
+                <div class="result-card question-card">
+                    <h3>📝 生成的题目</h3>
                     <div class="content">${content}</div>
                 </div>
             `;
             document.getElementById('resultsArea').innerHTML = html;
         }
 
-        // 显示所有结果
+        // 旧的完整结果显示函数（保留但不使用）
         function displayAllResults(question, answer, feedback, teacherNotes, remedial) {
             const html = `
                 <div class="result-card question-card">

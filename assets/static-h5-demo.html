@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小学科学题库生成与智能讲评系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .header {
+            text-align: center;
+            padding-bottom: 25px;
+            border-bottom: 3px solid #667eea;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header .subtitle {
+            color: #764ba2;
+            font-size: 14px;
+        }
+
+        .control-panel {
+            background: #f8f9ff;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+        }
+
+        .control-panel h2 {
+            color: #667eea;
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+
+        .topic-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .topic-btn {
+            padding: 12px 20px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .topic-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .topic-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .results-area {
+            margin-top: 25px;
+        }
+
+        .result-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 2px solid #e0e5ff;
+        }
+
+        .result-card h3 {
+            color: #667eea;
+            margin-bottom: 12px;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .result-card .content {
+            padding: 15px;
+            background: #f8f9ff;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            line-height: 1.8;
+            color: #333;
+        }
+
+        .question-card .content {
+            background: #fff5f5;
+            border-left-color: #f5576c;
+            font-size: 15px;
+            white-space: pre-wrap;
+        }
+
+        .answer-card .content {
+            background: #f0fff4;
+            border-left-color: #38ef7d;
+        }
+
+        .feedback-card .content {
+            background: #f0f8ff;
+            border-left-color: #4facfe;
+            font-size: 14px;
+            white-space: pre-wrap;
+        }
+
+        .teacher-card .content {
+            background: #fff5eb;
+            border-left-color: #ffa726;
+            white-space: pre-wrap;
+        }
+
+        .remedial-card .content {
+            background: #f5f5f5;
+            border-left-color: #9e9e9e;
+        }
+
+        .practice-item {
+            padding: 12px;
+            margin-bottom: 12px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #d0d5ff;
+        }
+
+        .practice-number {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            width: 28px;
+            height: 28px;
+            line-height: 28px;
+            text-align: center;
+            border-radius: 50%;
+            margin-right: 10px;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            .header h1 {
+                font-size: 22px;
+            }
+            .topic-btn {
+                padding: 8px 15px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧪 小学科学题库生成与智能讲评系统</h1>
+            <div class="subtitle">五年级科学测评 · 温和引导型讲评 · 变式练习生成</div>
+        </div>
+
+        <div class="control-panel">
+            <h2>📋 选择科学主题查看示例</h2>
+            <div class="topic-selector">
+                <button class="topic-btn active" onclick="showExample('heat')">热传导</button>
+                <button class="topic-btn" onclick="showExample('convection')">热对流</button>
+                <button class="topic-btn" onclick="showExample('environment')">生物与环境</button>
+                <button class="topic-btn" onclick="showExample('time')">计量时间</button>
+            </div>
+        </div>
+
+        <div class="results-area" id="resultsArea">
+            <!-- 动态显示内容 -->
+        </div>
+    </div>
+
+    <script>
+        // 预设示例数据
+        const examples = {
+            heat: {
+                question: "冬天摸铁栏杆比摸木栏杆感觉更冷，是因为（ ）\nA. 铁的温度更低\nB. 铁比木头传热快\nC. 铁比木头含热量少\nD. 铁吸收热量",
+                answer: "正确答案：B\n\n解析：\n铁栏杆和木栏杆在同一环境下温度相同，但铁是金属，传热速度比木头快得多。当手接触铁栏杆时，热量迅速从手传到铁栏杆，手部热量流失快，所以感觉更冷。\n\n错误选项分析：\n• A选项错误：铁和木头在同一环境中温度相同\n• C选项错误：热量是能量传递的概念，不是物质包含的\n• D选项错误：热量传递方向是从高温到低温，不是吸收",
+                feedback: "【温和引导型讲评】\n\n小小科学家，你积极答题的态度超棒！😊\n\n咦？你选了A，觉得铁的温度更低？这个想法很直观呢！就像冬天我们感觉金属物品总是更冷一样。\n\n但是咱们再想想~如果铁真的\"温度更低\"，那把它们放在同一个教室里一整天，铁的温度会不会一直比木头低呢？其实啊，它们早就\"握手言和\"，温度变得一样啦！✋✋\n\n小秘密：手感觉\"冷\"，其实是热量在\"逃跑\"！热量就像你口袋里的糖果🍬，铁栏杆是个\"急性子\"的小手，嗖嗖地就抓走好多糖果（热量），木头是个\"慢性子\"，慢慢才拿一点点。\n\n所以你的手感觉\"被抢空了\"，才觉得特别冷！\n\n现在重新思考：到底是\"铁温度低\"（A），还是\"铁抢热量快\"（B）呢？把你新的想法告诉我吧！💡",
+                teacherNotes: "【教师教学建议】\n\n课堂演示活动：\n1. 准备铁块和木块，让学生用手背交替贴近感受温度差异\n2. 使用酒精灯加热铜棒一端，观察另一端温度变化\n3. 组织小组讨论：生活中还有哪些热传导例子？\n\n教学话术：\n\"如果学生坚持选A，建议现场准备铁块和木块，让学生用手背交替贴近（不接触），感受'凉意速度'，用身体记忆替换口头说教。\"",
+                remedial: [
+                    "妈妈用铁锅煮汤圆时，把金属汤勺放在锅里，过一会儿摸勺柄会觉得烫。关于热量的传递路径，正确的是？（火焰→铁锅→汤→汤勺→勺柄）",
+                    "为什么冬天穿羽绒服保暖？羽绒服里的空气传热速度很慢，像一个\"懒洋洋\"的小家伙，能保护热量不流失。",
+                    "设计实验：比较铜棒、铁棒、木棒的传热速度，预测哪根棒的一端最先变热。"
+                ]
+            },
+            convection: {
+                question: "烧水时，壶里的水会上下翻滚，这是因为（ ）\nA. 水被锅底的热气推动\nB. 热水上升，冷水下降形成对流\nC. 水分子在跳舞\nD. 水被烧开就翻滚",
+                answer: "正确答案：B\n\n解析：\n这是典型的热对流现象。锅底的水被加热后温度升高，密度变小（变轻），向上流动；上层冷水密度大（重），向下流动补充。这样就形成了水的循环流动，看起来像\"翻滚\"。\n\n错误选项分析：\n• A选项错误：不是热气推动，是水自身的温度差异造成\n• C选项错误：这是形象比喻，不是科学解释\n• D选项错误：这是现象描述，没有解释原理",
+                feedback: "【温和引导型讲评】\n\n小小科学家，你的想象力真丰富！🌟\n\n咦~你选了C，觉得水分子在跳舞？这个想法超级有创意！就像一场热闹的水分子舞会呢！💃\n\n不过呀，咱们再用科学家的\"侦探眼睛\"看看~为什么水偏偏在锅底最热的地方开始\"跳舞\"呢？而且总是在锅底往上、锅边往下这样循环？🎯\n\n秘密武器：热量让水变\"轻\"了！就像气球🎈，热空气轻飘飘往上飞，冷水重重的往下沉，像接力赛一样循环不息！\n\n试试在家里观察：煮粥时，粥在锅中间向上翻滚，锅边向下流动，像一个不停转动的\"漩涡\"！🌀\n\n现在你知道了吧？不是\"分子跳舞\"，是\"热水上升、冷水下降\"在对流！你离热学小侦探又近一步啦！🔍",
+                teacherNotes: "【教师教学建议】\n\n实验设计：\n1. 玻璃杯装冷水，滴入几滴墨水，用酒精灯加热杯底，观察墨水流动路径\n2. 记录对流开始时间、循环速度\n3. 比较不同液体（水、油）的对流速度\n\n生活实例：\n• 空调工作时，冷风向下吹，热风向上飘\n• 房间暖气片装在底部，因为热空气上升",
+                remedial: [
+                    "房间里暖气片应该安装在什么位置？为什么？",
+                    "夏天打开冰箱门，为什么感觉冷气往下飘？",
+                    "观察煮开水的过程，记录水从哪里开始翻滚，向哪个方向流动。"
+                ]
+            },
+            environment: {
+                question: "绿豆芽发芽需要什么条件？（ ）\nA. 只要阳光就够了\nB. 阳光、水、适宜温度、空气\nC. 只要水和土壤\nD. 只要温度合适",
+                answer: "正确答案：B\n\n解析：\n植物生长需要基本条件：阳光（提供能量）、水分（运输养分）、适宜温度（激活生长）、空气（氧气呼吸）。绿豆芽发芽初期可以没有土壤，但其他条件必不可少。\n\n错误选项分析：\n• A选项错误：阳光重要，但水、温度、空气也必需\n• C选项错误：发芽初期可不需要土壤\n• D选项错误：温度重要，但其他条件也必需",
+                feedback: "【温和引导型讲评】\n\n小生物学家，你的思考很有方向感！🌱\n\n嗯~你选了A，觉得阳光最重要？这很符合\"万物生长靠太阳\"的认知呢！☀️\n\n但是呀，咱们想象一下：如果把绿豆芽放在沙漠里，只有大大的太阳，没有一滴水，它能不能开心发芽呢？🤔\n\n小实验：准备4组绿豆芽，分别：\n• 只给阳光不给水 ❌\n• 只给水不给阳光 ❌\n• 给阳光和水不给空气 ❌\n• 给阳光、水、空气、适宜温度 ✅\n\n观察一周后，哪组长得最健康？记录下来！📝\n\n就像小朋友成长一样，不能只吃饭不喝水，也不能只喝水不呼吸，要\"全面营养\"才健康！🥗\n\n现在重新思考：绿豆芽发芽需要几个条件呢？把你观察到的结果分享给我吧！",
+                teacherNotes: "【教师教学建议】\n\n对比实验设计：\n1. 准备5组培养皿，每组放置10颗绿豆\n2. 控制变量：阳光、水分、温度、空气\n3. 观察记录表：发芽率、芽长、叶片颜色\n4. 分析各条件的重要性\n\n科学素养培养：\n• 控制变量思维\n• 数据记录能力\n• 结论归纳能力",
+                remedial: [
+                    "设计实验：探究绿豆芽发芽是否需要土壤",
+                    "观察家里种植的植物，记录它们生长需要哪些条件",
+                    "如果绿豆芽发芽后没有阳光，会发生什么？预测并实验验证。"
+                ]
+            },
+            time: {
+                question: "古代人们用什么方法计量时间？（ ）\nA. 只用太阳影子\nB. 日晷、水钟、沙漏等多种方法\nC. 只用月亮\nD. 只用星星",
+                answer: "正确答案：B\n\n解析：\n古代人类发明了多种计时工具：日晷（利用太阳影子）、水钟（滴水计时）、沙漏（流沙计时）、燃香计时等。不同工具各有优缺点，适应不同场景。\n\n错误选项分析：\n• A选项错误：太阳影子只是其中一种方法\n• C选项错误：月亮周期长，不适合日常计时\n• D选项错误：星星变化复杂，不适合精确计时",
+                feedback: "【温和引导型讲评】\n\n小历史学家，你的思考很有古代智慧！⏰\n\n咦~你选了A，觉得古人只用太阳影子？这个想法很接近啦！日晷确实是古代重要计时工具呢！🌟\n\n但是呀，咱们想想：如果晚上没有太阳怎么办？或者下雨天看不到影子呢？古人也要知道时间呀！🤔\n\n考古小秘密：古埃及人发明了\"水钟\"，像一个会滴答的瓶子，水滴完就是一小时！中国古人发明了\"沙漏\"，沙子流完就是一段时间！还有\"燃香计时\"，香烧完就是一堂课的时间！🔥\n\n就像现在的手表、手机、闹钟，古人也发明了好多种工具呢！他们超聪明！💡\n\n现在你知道了吧？古人不是只用太阳，他们发明了日晷、水钟、沙漏、燃香等多种工具！你离历史小侦探又近一步啦！🔍",
+                teacherNotes: "【教师教学建议】\n\n实物展示：\n1. 制作简易日晷：用纸盘和铅笔模拟太阳影子变化\n2. 制作水钟：塑料瓶滴水计时\n3. 比较各种工具的优缺点\n\n历史文化渗透：\n• 中国古代计时智慧\n• 不同文明的发明创造\n• 时间计量的演变历史",
+                remedial: [
+                    "制作简易水钟，记录滴水速度和时间的关系",
+                    "比较日晷和水钟的优缺点，什么情况下用哪种更合适？",
+                    "调查现代计时工具，想想它们和古代工具的联系。"
+                ]
+            }
+        };
+
+        // 显示示例内容
+        function showExample(topic) {
+            // 更新按钮状态
+            document.querySelectorAll('.topic-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // 获取示例数据
+            const data = examples[topic];
+
+            // 构建HTML内容
+            const html = `
+                <div class="result-card question-card">
+                    <h3>📝 生成的题目</h3>
+                    <div class="content">${data.question}</div>
+                </div>
+                
+                <div class="result-card answer-card">
+                    <h3>💡 答案与解析</h3>
+                    <div class="content">${data.answer}</div>
+                </div>
+                
+                <div class="result-card feedback-card">
+                    <h3>💬 温和引导型讲评</h3>
+                    <div class="content">${data.feedback}</div>
+                </div>
+                
+                <div class="result-card teacher-card">
+                    <h3>👨‍🏫 教师教学建议</h3>
+                    <div class="content">${data.teacherNotes}</div>
+                </div>
+                
+                <div class="result-card remedial-card">
+                    <h3>📚 变式练习题</h3>
+                    <div class="content">
+                        ${data.remedial.map((q, i) => `
+                            <div class="practice-item">
+                                <span class="practice-number">${i + 1}</span>
+                                ${q}
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+
+            // 更新显示区域
+            document.getElementById('resultsArea').innerHTML = html;
+        }
+
+        // 默认显示第一个示例
+        window.onload = function() {
+            const firstBtn = document.querySelector('.topic-btn');
+            firstBtn.click();
+        };
+    </script>
+</body>
+</html>

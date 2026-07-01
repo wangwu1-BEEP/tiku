@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小学科学题库生成与智能讲评系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        /* 头部样式 */
+        .header {
+            text-align: center;
+            padding-bottom: 30px;
+            border-bottom: 3px solid #667eea;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .header .subtitle {
+            color: #764ba2;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .header .description {
+            color: #666;
+            margin-top: 15px;
+            line-height: 1.6;
+        }
+
+        /* 输入配置区 */
+        .config-section {
+            background: #f8f9ff;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border: 2px solid #e0e5ff;
+        }
+
+        .config-section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .config-section h2::before {
+            content: '⚙️';
+            margin-right: 10px;
+            font-size: 24px;
+        }
+
+        .config-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .config-item {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #d0d5ff;
+        }
+
+        .config-item label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .config-item input,
+        .config-item select,
+        .config-item textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #d0d5ff;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .config-item input:focus,
+        .config-item select:focus,
+        .config-item textarea:focus {
+            border-color: #667eea;
+            outline: none;
+            box-shadow: 0 0 10px rgba(102,126,234,0.3);
+        }
+
+        .config-item textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        /* 题型选择按钮组 */
+        .question-type-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .type-btn {
+            padding: 10px 20px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .type-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .type-btn.active {
+            background: #667eea;
+            color: white;
+            box-shadow: 0 5px 15px rgba(102,126,234,0.4);
+        }
+
+        /* 难度配比滑块 */
+        .difficulty-slider {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .difficulty-slider label {
+            min-width: 80px;
+            color: #666;
+        }
+
+        .difficulty-slider input[type="range"] {
+            flex: 1;
+            height: 8px;
+            background: linear-gradient(to right, #667eea, #764ba2);
+            border-radius: 4px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .difficulty-value {
+            min-width: 40px;
+            text-align: center;
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        /* 操作按钮区 */
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 5px 20px rgba(102,126,234,0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(102,126,234,0.6);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-secondary:hover {
+            background: #f8f9ff;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .btn-info {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        /* 结果展示区 */
+        .results-section {
+            margin-top: 30px;
+        }
+
+        .result-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 2px solid #e0e5ff;
+            transition: all 0.3s;
+        }
+
+        .result-card:hover {
+            box-shadow: 0 5px 20px rgba(102,126,234,0.2);
+            transform: translateY(-2px);
+        }
+
+        .result-card h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .result-card h3 .icon {
+            font-size: 24px;
+            margin-right: 10px;
+        }
+
+        .result-card h3 .toggle-btn {
+            background: #f8f9ff;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            color: #667eea;
+            transition: all 0.3s;
+        }
+
+        .result-card h3 .toggle-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .result-card .content {
+            color: #333;
+            line-height: 1.8;
+            padding: 15px;
+            background: #f8f9ff;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .result-card.collapsed .content {
+            display: none;
+        }
+
+        /* 题目卡片特殊样式 */
+        .question-card .content {
+            background: #fff5f5;
+            border-left-color: #f5576c;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        /* 答案解析卡片 */
+        .answer-card .content {
+            background: #f0fff4;
+            border-left-color: #38ef7d;
+        }
+
+        /* 错因分析卡片 */
+        .error-card .content {
+            background: #fffaf0;
+            border-left-color: #f093fb;
+        }
+
+        /* 讲评建议卡片 */
+        .feedback-card .content {
+            background: #f0f8ff;
+            border-left-color: #4facfe;
+            font-family: 'Microsoft YaHei', sans-serif;
+            font-size: 15px;
+        }
+
+        /* 教师建议卡片 */
+        .teacher-card .content {
+            background: #fff5eb;
+            border-left-color: #ffa726;
+        }
+
+        /* 补救练习卡片 */
+        .remedial-card .content {
+            background: #f5f5f5;
+            border-left-color: #9e9e9e;
+        }
+
+        .practice-item {
+            padding: 15px;
+            margin-bottom: 15px;
+            background: white;
+            border-radius: 10px;
+            border: 1px solid #d0d5ff;
+        }
+
+        .practice-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .practice-number {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            width: 30px;
+            height: 30px;
+            line-height: 30px;
+            text-align: center;
+            border-radius: 50%;
+            margin-right: 10px;
+            font-weight: 600;
+        }
+
+        /* 加载动画 */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        /* 工具栏 */
+        .toolbar {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-bottom: 15px;
+        }
+
+        .tool-btn {
+            padding: 8px 15px;
+            background: #f8f9ff;
+            border: 1px solid #d0d5ff;
+            border-radius: 5px;
+            cursor: pointer;
+            color: #667eea;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+
+        .tool-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        /* 状态提示 */
+        .status-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .badge-success {
+            background: #38ef7d;
+            color: white;
+        }
+
+        .badge-warning {
+            background: #ffa726;
+            color: white;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .config-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .action-btn {
+                width: 100%;
+                max-width: 300px;
+            }
+        }
+
+        /* 快速主题选择 */
+        .quick-topics {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .topic-tag {
+            padding: 6px 12px;
+            background: #e0e5ff;
+            border-radius: 20px;
+            cursor: pointer;
+            color: #667eea;
+            font-size: 13px;
+            transition: all 0.3s;
+            border: 1px solid #d0d5ff;
+        }
+
+        .topic-tag:hover {
+            background: #667eea;
+            color: white;
+            transform: scale(1.05);
+        }
+
+        /* 模式切换 */
+        .mode-switch {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .mode-btn {
+            padding: 10px 25px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .mode-btn.active {
+            background: #667eea;
+            color: white;
+            box-shadow: 0 5px 15px rgba(102,126,234,0.4);
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 50px;
+            color: #999;
+        }
+
+        .empty-state .icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <div class="header">
+            <h1>🧪 小小科学家测评系统</h1>
+            <div class="subtitle">题库生成与智能讲评智能体</div>
+            <div class="description">
+                为小学五年级科学课程提供精准测评与温和引导型讲评，帮助学生建立科学思维，让每一次练习都成为成长的阶梯。
+            </div>
+        </div>
+
+        <!-- 模式切换 -->
+        <div class="mode-switch">
+            <button class="mode-btn active" onclick="switchMode('generate')">📝 生成题目</button>
+            <button class="mode-btn" onclick="switchMode('analyze')">🔍 错因分析</button>
+            <button class="mode-btn" onclick="switchMode('full')">🎯 完整流程</button>
+        </div>
+
+        <!-- 输入配置区 -->
+        <div class="config-section">
+            <h2>测评配置</h2>
+            
+            <div class="config-grid">
+                <!-- 科学主题 -->
+                <div class="config-item">
+                    <label>🔬 科学主题</label>
+                    <input type="text" id="topicInput" placeholder="请输入科学知识点..." list="topicList">
+                    <datalist id="topicList">
+                        <option value="热传导">
+                        <option value="热对流">
+                        <option value="热辐射">
+                        <option value="物质变化">
+                        <option value="生物与环境">
+                        <option value="地球运动">
+                        <option value="船的研究">
+                        <option value="计量时间">
+                    </datalist>
+                    <div class="quick-topics">
+                        <span class="topic-tag" onclick="quickSelectTopic('热传导')">热传导</span>
+                        <span class="topic-tag" onclick="quickSelectTopic('热对流')">热对流</span>
+                        <span class="topic-tag" onclick="quickSelectTopic('物质变化')">物质变化</span>
+                        <span class="topic-tag" onclick="quickSelectTopic('生物与环境')">生物与环境</span>
+                    </div>
+                </div>
+
+                <!-- 题型选择 -->
+                <div class="config-item">
+                    <label>📋 题型偏好</label>
+                    <div class="question-type-group">
+                        <button class="type-btn active" onclick="selectQuestionType('选择题')">选择题</button>
+                        <button class="type-btn" onclick="selectQuestionType('填空题')">填空题</button>
+                        <button class="type-btn" onclick="selectQuestionType('实验设计题')">实验设计题</button>
+                        <button class="type-btn" onclick="selectQuestionType('简答题')">简答题</button>
+                    </div>
+                </div>
+
+                <!-- 难度配比 -->
+                <div class="config-item">
+                    <label>⚖️ 难度配比</label>
+                    <div class="difficulty-slider">
+                        <label>基础:</label>
+                        <input type="range" min="0" max="10" value="5" id="basicSlider" oninput="updateDifficulty('basic')">
+                        <span class="difficulty-value" id="basicValue">5</span>
+                    </div>
+                    <div class="difficulty-slider">
+                        <label>进阶:</label>
+                        <input type="range" min="0" max="10" value="3" id="advancedSlider" oninput="updateDifficulty('advanced')">
+                        <span class="difficulty-value" id="advancedValue">3</span>
+                    </div>
+                    <div class="difficulty-slider">
+                        <label>挑战:</label>
+                        <input type="range" min="0" max="10" value="2" id="challengeSlider" oninput="updateDifficulty('challenge')">
+                        <span class="difficulty-value" id="challengeValue">2</span>
+                    </div>
+                </div>
+
+                <!-- 学生答案(可选) -->
+                <div class="config-item" id="studentAnswerSection">
+                    <label>✍️ 学生答案(可选)</label>
+                    <textarea id="studentAnswer" placeholder="输入学生的答案，用于错因分析和讲评..."></textarea>
+                    <small style="color: #999; margin-top: 5px;">提供学生答案后，将自动生成错因分析、温和讲评和补救练习</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- 操作按钮区 -->
+        <div class="action-buttons">
+            <button class="action-btn btn-primary" onclick="generateQuestion()">
+                <span>✨</span> 生成题目
+            </button>
+            <button class="action-btn btn-success" onclick="generateAnswer()">
+                <span>💡</span> 生成答案
+            </button>
+            <button class="action-btn btn-warning" onclick="analyzeError()">
+                <span>🔍</span> 错因分析
+            </button>
+            <button class="action-btn btn-info" onclick="getFeedback()">
+                <span>💬</span> 获取讲评
+            </button>
+            <button class="action-btn btn-secondary" onclick="clearResults()">
+                <span>🗑️</span> 清空结果
+            </button>
+        </div>
+
+        <!-- 加载动画 -->
+        <div class="loading" id="loading">
+            <div class="loading-spinner"></div>
+            <div class="loading-text">正在生成中，请稍候...</div>
+        </div>
+
+        <!-- 结果展示区 -->
+        <div class="results-section" id="resultsSection">
+            <!-- 结果卡片将动态插入 -->
+        </div>
+
+        <!-- 空状态提示 -->
+        <div class="empty-state" id="emptyState">
+            <div class="icon">📚</div>
+            <p>还没有生成内容，点击上方按钮开始吧！</p>
+        </div>
+    </div>
+
+    <script>
+        // 全局状态
+        let currentMode = 'generate';
+        let selectedQuestionType = '选择题';
+        let difficultyRatio = {
+            '基础': 5,
+            '进阶': 3,
+            '挑战': 2
+        };
+        let generatedData = {
+            question: '',
+            correctAnswer: '',
+            answerAnalysis: '',
+            gentleFeedback: '',
+            teacherNotes: '',
+            remedialQuestions: []
+        };
+
+        // 模式切换
+        function switchMode(mode) {
+            currentMode = mode;
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // 根据模式调整界面
+            const studentAnswerSection = document.getElementById('studentAnswerSection');
+            if (mode === 'generate') {
+                studentAnswerSection.style.display = 'none';
+            } else {
+                studentAnswerSection.style.display = 'block';
+            }
+        }
+
+        // 快速选择主题
+        function quickSelectTopic(topic) {
+            document.getElementById('topicInput').value = topic;
+            document.getElementById('topicInput').focus();
+        }
+
+        // 选择题型
+        function selectQuestionType(type) {
+            selectedQuestionType = type;
+            document.querySelectorAll('.type-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        // 更新难度配比
+        function updateDifficulty(level) {
+            const slider = document.getElementById(level + 'Slider');
+            const valueDisplay = document.getElementById(level + 'Value');
+            const value = slider.value;
+            valueDisplay.textContent = value;
+            
+            const levelMap = {
+                'basic': '基础',
+                'advanced': '进阶',
+                'challenge': '挑战'
+            };
+            difficultyRatio[levelMap[level]] = parseInt(value);
+        }
+
+        // 显示加载动画
+        function showLoading() {
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('emptyState').style.display = 'none';
+        }
+
+        // 隐藏加载动画
+        function hideLoading() {
+            document.getElementById('loading').style.display = 'none';
+        }
+
+        // 创建结果卡片
+        function createResultCard(title, icon, content, cardClass, collapsible = true) {
+            const card = document.createElement('div');
+            card.className = `result-card ${cardClass}`;
+            card.innerHTML = `
+                <h3>
+                    <span><span class="icon">${icon}</span>${title}</span>
+                    ${collapsible ? '<button class="toggle-btn" onclick="toggleCard(this)">展开</button>' : ''}
+                </h3>
+                <div class="content">${content}</div>
+            `;
+            return card;
+        }
+
+        // 切换卡片展开/折叠
+        function toggleCard(btn) {
+            const card = btn.closest('.result-card');
+            card.classList.toggle('collapsed');
+            btn.textContent = card.classList.contains('collapsed') ? '展开' : '折叠';
+        }
+
+        // 生成题目
+        async function generateQuestion() {
+            const topic = document.getElementById('topicInput').value;
+            if (!topic) {
+                alert('请输入科学主题！');
+                return;
+            }
+
+            showLoading();
+
+            // 模拟API调用
+            setTimeout(() => {
+                // 这里应该是真实的API调用，现在使用模拟数据
+                generatedData.question = `妈妈用铁锅煮汤圆时，把金属汤勺放在锅里，过一会儿摸勺柄会觉得烫。关于热量的传递路径，下面哪个说法是正确的？
+                
+A. 火焰的热量直接通过空气传到勺柄
+B. 火焰→铁锅→汤→汤勺→勺柄
+C. 火焰的热量直接传到汤勺
+D. 热量从勺柄传回到汤`;
+
+                const resultsSection = document.getElementById('resultsSection');
+                resultsSection.innerHTML = '';
+                
+                const questionCard = createResultCard(
+                    '生成的题目',
+                    '📝',
+                    generatedData.question,
+                    'question-card'
+                );
+                resultsSection.appendChild(questionCard);
+                
+                hideLoading();
+            }, 1500);
+        }
+
+        // 生成答案
+        async function generateAnswer() {
+            if (!generatedData.question) {
+                alert('请先生成题目！');
+                return;
+            }
+
+            showLoading();
+
+            setTimeout(() => {
+                generatedData.correctAnswer = 'B';
+                generatedData.answerAnalysis = `正确答案是B。
+
+解析：
+热量传递需要通过物质之间的直接接触或介质传递。火焰的热量首先传递给铁锅，铁锅再把热量传给汤，汤再传给汤勺，最后汤勺把热量传到勺柄。
+
+这是一个典型的热传导过程，热量像接力赛跑一样，一个接一个地传递。
+
+错误选项分析：
+- A选项错误：空气传热很慢（热辐射），勺柄的热主要是通过汤和汤勺传过来的
+- C选项错误：火焰不能直接把热量传到汤勺（没有直接接触）
+- D选项错误：热量传递方向是从高温到低温，不会反向传递`;
+
+                const resultsSection = document.getElementById('resultsSection');
+                
+                const answerCard = createResultCard(
+                    '答案与解析',
+                    '💡',
+                    `<strong>正确答案：${generatedData.correctAnswer}</strong><br><br>${generatedData.answerAnalysis}`,
+                    'answer-card'
+                );
+                resultsSection.appendChild(answerCard);
+                
+                hideLoading();
+            }, 1500);
+        }
+
+        // 错因分析
+        async function analyzeError() {
+            const studentAnswer = document.getElementById('studentAnswer').value;
+            if (!studentAnswer) {
+                alert('请输入学生答案！');
+                return;
+            }
+
+            showLoading();
+
+            setTimeout(() => {
+                generatedData.errorType = '概念性错误';
+                generatedData.errorDescription = `学生选择了A选项，认为热量会直接通过空气传到勺柄。
+
+错误根源分析：
+1. **迷思概念**：学生混淆了热传导和热辐射的区别
+2. **认知偏差**：误以为空气是热量的主要传递介质
+3. **生活经验不足**：缺乏对热量传递路径的观察
+
+改进方向：
+建议使用实物演示，让学生亲手感受铁块和木块在不同温度下的传热速度差异。`;
+
+                const resultsSection = document.getElementById('resultsSection');
+                
+                const errorCard = createResultCard(
+                    '错因分析',
+                    '🔍',
+                    `<strong>错误类型：${generatedData.errorType}</strong><br><br>${generatedData.errorDescription}`,
+                    'error-card'
+                );
+                resultsSection.appendChild(errorCard);
+                
+                hideLoading();
+            }, 1500);
+        }
+
+        // 获取讲评
+        async function getFeedback() {
+            const studentAnswer = document.getElementById('studentAnswer').value;
+            if (!studentAnswer) {
+                alert('请先输入学生答案！');
+                return;
+            }
+
+            showLoading();
+
+            setTimeout(() => {
+                generatedData.gentleFeedback = `[学生版讲评]
+
+小小科学家，你积极答题的态度超棒！不过呀，咱们这次遇到了一个有趣的科学小秘密哦~ 😉
+
+嗯！你选了A，觉得热量是直接通过空气飞到勺柄的，这个想法很直观呢！就像我们感觉冬天站在暖气旁边就能马上变暖一样。
+
+但是咦~咱们再想想，如果你把汤勺插到汤里，和直接把汤勺悬在锅上方（不接触汤），哪个勺柄会更烫呢？
+
+小提示：空气其实是个"懒洋洋"的小家伙，它传热特别慢，不像铁锅和汤那样"热心肠"，嗖嗖地就把热量传递过去了！
+
+现在，如果让你重新当一回裁判，你觉得热量到底是"飞"过去的，还是像接力赛跑一样"一个传一个"过去的呢？
+
+看，你不是不会，只是被自己的直觉"骗"了一下~科学就是不断看穿这些小骗局！你离热学小侦探又近了一步哦！`;
+
+                generatedData.teacherNotes = `[教师教学建议]
+
+建议使用实物演示帮助学生理解：
+1. 准备铁块和木块，让学生用手背交替贴近感受温度差异
+2. 使用酒精灯加热铜棒的一端，观察另一端的温度变化
+3. 组织小组讨论：生活中还有哪些热传导的例子？
+
+课堂活动设计：
+- "热量接力赛"游戏：学生扮演热量传递的各个环节
+- 实验记录：测量不同材料的传热速度`;
+
+                const resultsSection = document.getElementById('resultsSection');
+                
+                const feedbackCard = createResultCard(
+                    '温和引导型讲评',
+                    '💬',
+                    generatedData.gentleFeedback,
+                    'feedback-card'
+                );
+                resultsSection.appendChild(feedbackCard);
+                
+                const teacherCard = createResultCard(
+                    '教师教学建议',
+                    '👨‍🏫',
+                    generatedData.teacherNotes,
+                    'teacher-card'
+                );
+                resultsSection.appendChild(teacherCard);
+                
+                hideLoading();
+            }, 1500);
+        }
+
+        // 生成补救练习
+        function generateRemedialPractice() {
+            generatedData.remedialQuestions = [
+                {
+                    question: '冬天摸铁栏杆比摸木栏杆感觉更冷，是因为（ ）',
+                    options: ['A. 铁的温度更低', 'B. 铁传热快', 'C. 木头含热量少', 'D. 铁吸收热量']
+                },
+                {
+                    question: '热水倒入玻璃杯后，杯壁很快变热，这说明热量是从（ ）传到（ ）。',
+                    options: []
+                },
+                {
+                    question: '设计一个实验，证明不同材料的传热能力不同。',
+                    options: []
+                }
+            ];
+
+            const remedialCard = createResultCard(
+                '变式练习题',
+                '📚',
+                generatedData.remedialQuestions.map((q, i) => `
+                    <div class="practice-item">
+                        <span class="practice-number">${i + 1}</span>
+                        ${q.question}
+                        ${q.options.length > 0 ? `<br><small style="color: #666;">选项：${q.options.join(' | ')}</small>` : ''}
+                    </div>
+                `).join(''),
+                'remedial-card',
+                false
+            );
+
+            document.getElementById('resultsSection').appendChild(remedialCard);
+        }
+
+        // 清空结果
+        function clearResults() {
+            document.getElementById('resultsSection').innerHTML = '';
+            document.getElementById('emptyState').style.display = 'block';
+            generatedData = {
+                question: '',
+                correctAnswer: '',
+                answerAnalysis: '',
+                gentleFeedback: '',
+                teacherNotes: '',
+                remedialQuestions: []
+            };
+        }
+
+        // 复制功能
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                alert('已复制到剪贴板！');
+            });
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            // 默认隐藏学生答案输入
+            document.getElementById('studentAnswerSection').style.display = 'none';
+        });
+    </script>
+</body>
+</html>

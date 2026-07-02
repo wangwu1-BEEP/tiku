@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>教科版五年级下册第四单元《热》智能题库系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .header {
+            text-align: center;
+            padding-bottom: 25px;
+            border-bottom: 3px solid #667eea;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 32px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .header .subtitle {
+            color: #764ba2;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .api-status {
+            background: #f0f8ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border: 2px solid #667eea;
+            text-align: center;
+        }
+
+        .api-status .status-icon {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            background: #38ef7d;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .config-section {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+        }
+
+        .config-section h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .config-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .config-item {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .config-item label {
+            display: block;
+            color: #666;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .config-item select,
+        .config-item input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .config-item select:focus,
+        .config-item input:focus {
+            border-color: #667eea;
+            outline: none;
+        }
+
+        .topic-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .topic-btn {
+            padding: 12px 15px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .topic-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102,126,234,0.4);
+        }
+
+        .topic-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin: 25px 0;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 15px 30px;
+            border: none;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102,126,234,0.4);
+        }
+
+        .action-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .results-area {
+            margin-top: 30px;
+        }
+
+        .result-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .result-card:hover {
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .result-card h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .result-card .content {
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+            line-height: 1.8;
+            color: #333;
+            white-space: pre-wrap;
+            font-size: 15px;
+        }
+
+        .question-card {
+            border-color: #ff6b6b;
+        }
+
+        .question-card h3 {
+            color: #ff6b6b;
+        }
+
+        .question-card .content {
+            background: linear-gradient(135deg, #fff5f5 0%, #ffe8e8 100%);
+            border-left-color: #ff6b6b;
+        }
+
+        .answer-card {
+            border-color: #38ef7d;
+        }
+
+        .answer-card h3 {
+            color: #38ef7d;
+        }
+
+        .answer-card .content {
+            background: linear-gradient(135deg, #f0fff4 0%, #e8ffe8 100%);
+            border-left-color: #38ef7d;
+        }
+
+        .feedback-card {
+            border-color: #4facfe;
+        }
+
+        .feedback-card h3 {
+            color: #4facfe;
+        }
+
+        .feedback-card .content {
+            background: linear-gradient(135deg, #f0f8ff 0%, #e8f4ff 100%);
+            border-left-color: #4facfe;
+        }
+
+        .teacher-card {
+            border-color: #ffa726;
+        }
+
+        .teacher-card h3 {
+            color: #ffa726;
+        }
+
+        .teacher-card .content {
+            background: linear-gradient(135deg, #fff5eb 0%, #ffe8d0 100%);
+            border-left-color: #ffa726;
+        }
+
+        .remedial-card {
+            border-color: #9e9e9e;
+        }
+
+        .remedial-card h3 {
+            color: #9e9e9e;
+        }
+
+        .remedial-card .content {
+            background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);
+            border-left-color: #9e9e9e;
+        }
+
+        .practice-item {
+            padding: 15px;
+            margin-bottom: 15px;
+            background: white;
+            border-radius: 10px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .practice-number {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            width: 30px;
+            height: 30px;
+            line-height: 30px;
+            text-align: center;
+            border-radius: 50%;
+            margin-right: 10px;
+            font-weight: 600;
+        }
+
+        .knowledge-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 15px 0;
+        }
+
+        .knowledge-tag {
+            display: inline-block;
+            background: #764ba2;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .knowledge-tag:hover {
+            background: #667eea;
+            transform: scale(1.05);
+        }
+
+        .error-message {
+            background: #ffebee;
+            color: #c62828;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #c62828;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            .header h1 {
+                font-size: 24px;
+            }
+            .topic-btn {
+                padding: 10px;
+                font-size: 13px;
+            }
+            .action-btn {
+                padding: 12px 20px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔥 教科版五年级下册第四单元《热》</h1>
+            <div class="subtitle">智能题库生成与温和引导型讲评系统</div>
+        </div>
+
+        <div class="api-status">
+            <span class="status-icon"></span>
+            <strong>DeepSeek API 已连接</strong> | 实时生成题目、答案解析、讲评建议
+        </div>
+
+        <div class="config-section">
+            <h3>⚙️ 生成参数配置</h3>
+            <div class="config-grid">
+                <div class="config-item">
+                    <label>题型偏好</label>
+                    <select id="questionType">
+                        <option value="选择题">选择题</option>
+                        <option value="填空题">填空题</option>
+                        <option value="实验设计题">实验设计题</option>
+                        <option value="简答题">简答题</option>
+                    </select>
+                </div>
+                <div class="config-item">
+                    <label>难度级别</label>
+                    <select id="difficulty">
+                        <option value="基础">基础（知识理解）</option>
+                        <option value="进阶">进阶（概念应用）</option>
+                        <option value="挑战">挑战（综合推理）</option>
+                    </select>
+                </div>
+                <div class="config-item">
+                    <label>题目数量</label>
+                    <input type="number" id="questionCount" value="3" min="1" max="10">
+                </div>
+                <div class="config-item">
+                    <label>学生答案（可选）</label>
+                    <input type="text" id="studentAnswer" placeholder="用于错因分析">
+                </div>
+            </div>
+        </div>
+
+        <div style="margin-top: 20px;">
+            <h3 style="color: #667eea; margin-bottom: 15px;">📚 快速选择知识点</h3>
+            <div class="knowledge-tags">
+                <span class="knowledge-tag" onclick="quickSelect('热传导现象')">热传导现象</span>
+                <span class="knowledge-tag" onclick="quickSelect('热对流实验')">热对流实验</span>
+                <span class="knowledge-tag" onclick="quickSelect('热辐射应用')">热辐射应用</span>
+                <span class="knowledge-tag" onclick="quickSelect('保温与散热')">保温与散热</span>
+                <span class="knowledge-tag" onclick="quickSelect('热的良导体与不良导体')">热的良导体与不良导体</span>
+                <span class="knowledge-tag" onclick="quickSelect('生活中的热现象')">生活中的热现象</span>
+            </div>
+            
+            <label style="color: #666; font-weight: 600; margin-top: 10px; display: block;">
+                具体知识点描述：
+            </label>
+            <input type="text" id="topicInput" placeholder="例如：热传导在生活中的应用" 
+                   style="width: 100%; padding: 15px; border: 2px solid #ddd; border-radius: 10px; font-size: 16px; margin-top: 10px;">
+        </div>
+
+        <div class="action-buttons">
+            <button class="action-btn" onclick="generateQuestion()">
+                ✨ 生成题目
+            </button>
+            <button class="action-btn" onclick="generateAll()">
+                🎯 完整流程（题目+讲评+练习）
+            </button>
+            <button class="action-btn" onclick="clearResults()">
+                🗑️ 清空结果
+            </button>
+        </div>
+
+        <div class="results-area" id="resultsArea">
+            <!-- 动态显示生成的内容 -->
+        </div>
+    </div>
+
+    <script>
+        // DeepSeek API配置
+        const DEEPSEEK_API_KEY = 'sk-9ab6f9e979af4bcbb9a18044c714e379';
+        const DEEPSEEK_API_URL = 'https://api.deepseek.com/v1/chat/completions';
+        const MODEL_NAME = 'deepseek-chat';
+
+        // 快速选择知识点
+        function quickSelect(topic) {
+            document.getElementById('topicInput').value = topic;
+        }
+
+        // 调用DeepSeek API
+        async function callDeepSeek(prompt, systemPrompt = '') {
+            try {
+                const response = await fetch(DEEPSEEK_API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${DEEPSEEK_API_KEY}`
+                    },
+                    body: JSON.stringify({
+                        model: MODEL_NAME,
+                        messages: [
+                            {
+                                role: 'system',
+                                content: systemPrompt || '你是教科版五年级下册科学《热》单元的专业题库生成助手，擅长生成符合认知水平的题目和温和引导型讲评。'
+                            },
+                            {
+                                role: 'user',
+                                content: prompt
+                            }
+                        ],
+                        temperature: 0.7,
+                        max_tokens: 10000
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`API调用失败: ${response.status}`);
+                }
+
+                const data = await response.json();
+                return data.choices[0].message.content;
+            } catch (error) {
+                console.error('DeepSeek API调用错误:', error);
+                throw error;
+            }
+        }
+
+        // 显示加载动画
+        function showLoading() {
+            document.getElementById('resultsArea').innerHTML = `
+                <div class="loading">
+                    <div class="loading-spinner"></div>
+                    <p style="margin-top: 20px; color: #667eea; font-weight: 600;">
+                        正在生成中，请稍候...
+                    </p>
+                </div>
+            `;
+        }
+
+        // 显示错误信息
+        function showError(message) {
+            document.getElementById('resultsArea').innerHTML = `
+                <div class="error-message">
+                    <strong>⚠️ 错误提示</strong><br>
+                    ${message}<br>
+                    <small style="margin-top: 10px; display: block;">
+                        请检查API Key是否正确或网络连接是否正常
+                    </small>
+                </div>
+            `;
+        }
+
+        // 生成题目
+        async function generateQuestion() {
+            const topic = document.getElementById('topicInput').value.trim();
+            if (!topic) {
+                alert('请先输入知识点！');
+                return;
+            }
+
+            const questionType = document.getElementById('questionType').value;
+            const difficulty = document.getElementById('difficulty').value;
+            const questionCount = parseInt(document.getElementById('questionCount').value) || 3;
+
+            showLoading();
+
+            const prompt = `请根据以下要求生成${questionCount}道科学题目：
+
+【知识点】教科版五年级下册第四单元《热》：${topic}
+【题型】${questionType}
+【难度】${difficulty}（适合小学五年级学生）
+【数量】${questionCount}道题目
+【要求】
+1. 题目情境要贴近学生生活，避免抽象术语
+2. 语言表达要儿童化，使用具象比喻
+3. 每道题目要有明确的考查目标
+4. 如果是选择题，提供4个选项（A/B/C/D）
+5. 如果是填空题，预留合适的空位
+6. 题目之间要有一定的差异性和覆盖面
+
+请按以下格式输出：
+题目1：[题目内容]
+题目2：[题目内容]
+...
+题目${questionCount}：[题目内容]
+
+不要添加额外说明，直接输出题目内容。`;
+
+            try {
+                const questionContent = await callDeepSeek(prompt);
+                displayResult('question', questionContent);
+            } catch (error) {
+                showError(error.message);
+            }
+        }
+
+        // 完整流程生成
+        async function generateAll() {
+            const topic = document.getElementById('topicInput').value.trim();
+            if (!topic) {
+                alert('请先输入知识点！');
+                return;
+            }
+
+            const questionType = document.getElementById('questionType').value;
+            const difficulty = document.getElementById('difficulty').value;
+            const studentAnswer = document.getElementById('studentAnswer').value.trim();
+            const questionCount = parseInt(document.getElementById('questionCount').value) || 3;
+
+            showLoading();
+
+            try {
+                // 一次性生成所有内容（多道题目）
+                const allContentPrompt = `请为教科版五年级下册《热》单元生成完整的题库系统：
+
+【知识点】${topic}
+【题型】${questionType}
+【难度】${difficulty}
+【数量】${questionCount}道题目
+
+【生成要求】
+请生成${questionCount}道完整的题目，每道题目包含：
+1. 题目内容（情境贴近生活，语言儿童化）
+2. 正确答案和详细解析（儿童化解释）
+3. 温和引导型讲评（使用三明治话术：肯定亮点→关键疑问→启发提示，用emoji增强亲和力）
+4. 教师教学建议（包含实验设计、生活实例、迷思概念纠正）
+5. 3道变式练习题（针对不同认知目标，题型多样化）
+
+【输出格式】
+请严格按照以下格式输出：
+
+==================== 题目1 ====================
+题目：[题目内容]
+
+正确答案：[答案]
+
+解析：[详细解析，如果是选择题要分析每个错误选项]
+
+讲评建议：
+[儿童化温和讲评，使用emoji]
+
+教师建议：
+[教学建议，包含实验设计等]
+
+变式练习：
+1. [变式题1]（巩固目标：...）
+2. [变式题2]（巩固目标：...）
+3. [变式题3]（巩固目标：...）
+
+==================== 题目2 ====================
+（重复上述格式）
+
+...
+
+==================== 题目${questionCount} ====================
+（重复上述格式）
+
+请确保每道题目都完整包含所有5个部分的内容。`;
+
+                const allContent = await callDeepSeek(allContentPrompt);
+                
+                // 显示所有结果
+                document.getElementById('resultsArea').innerHTML = `
+                    <div class="result-card">
+                        <div class="result-card-header">
+                            <span>📚 完整题库系统（共${questionCount}道题目）</span>
+                        </div>
+                        <div class="result-card-body">
+                            <pre style="white-space: pre-wrap; word-wrap: break-word; font-family: inherit; line-height: 1.6;">${allContent}</pre>
+                        </div>
+                    </div>
+                `;
+            } catch (error) {
+                showError(error.message);
+            }
+        }
+
+        // 显示单个结果（用于生成题目按钮）
+        function displayResult(type, content) {
+            const html = `
+                <div class="result-card question-card">
+                    <h3>📝 生成的题目</h3>
+                    <div class="content">${content}</div>
+                </div>
+            `;
+            document.getElementById('resultsArea').innerHTML = html;
+        }
+
+        // 旧的完整结果显示函数（保留但不使用）
+        function displayAllResults(question, answer, feedback, teacherNotes, remedial) {
+            const html = `
+                <div class="result-card question-card">
+                    <h3>📝 生成的题目</h3>
+                    <div class="content">${question}</div>
+                </div>
+                
+                <div class="result-card answer-card">
+                    <h3>💡 答案与解析</h3>
+                    <div class="content">${answer}</div>
+                </div>
+                
+                <div class="result-card feedback-card">
+                    <h3>💬 温和引导型讲评（儿童化语言）</h3>
+                    <div class="content">${feedback}</div>
+                </div>
+                
+                <div class="result-card teacher-card">
+                    <h3>👨‍🏫 教师教学建议</h3>
+                    <div class="content">${teacherNotes}</div>
+                </div>
+                
+                <div class="result-card remedial-card">
+                    <h3>📚 变式练习题</h3>
+                    <div class="content">${remedial}</div>
+                </div>
+            `;
+            document.getElementById('resultsArea').innerHTML = html;
+        }
+
+        // 清空结果
+        function clearResults() {
+            document.getElementById('resultsArea').innerHTML = '';
+            document.getElementById('topicInput').value = '';
+            document.getElementById('studentAnswer').value = '';
+        }
+    </script>
+</body>
+</html>

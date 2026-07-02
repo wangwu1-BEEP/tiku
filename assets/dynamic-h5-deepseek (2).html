@@ -391,12 +391,16 @@
 
         <div class="api-status">
             <span class="status-icon"></span>
-            <strong>DeepSeek API 已连接</strong> | 实时生成题目、答案解析、讲评建议
+            <strong>DeepSeek API 配置</strong> | 请输入您的API Key以开始使用
         </div>
 
         <div class="config-section">
             <h3>⚙️ 生成参数配置</h3>
             <div class="config-grid">
+                <div class="config-item">
+                    <label>DeepSeek API Key *</label>
+                    <input type="text" id="apiKeyInput" placeholder="sk-xxxxxxxxxx" style="background: #f9f9f9;">
+                </div>
                 <div class="config-item">
                     <label>题型偏好</label>
                     <select id="questionType">
@@ -462,9 +466,18 @@
 
     <script>
         // DeepSeek API配置
-        const DEEPSEEK_API_KEY = 'sk-9ab6f9e979af4bcbb9a18044c714e379';
         const DEEPSEEK_API_URL = 'https://api.deepseek.com/v1/chat/completions';
         const MODEL_NAME = 'deepseek-chat';
+        
+        // 获取API Key（从输入框）
+        function getApiKey() {
+            const apiKey = document.getElementById('apiKeyInput').value.trim();
+            if (!apiKey) {
+                alert('请先输入您的DeepSeek API Key');
+                return null;
+            }
+            return apiKey;
+        }
 
         // 快速选择知识点
         function quickSelect(topic) {
@@ -473,12 +486,17 @@
 
         // 调用DeepSeek API
         async function callDeepSeek(prompt, systemPrompt = '') {
+            const apiKey = getApiKey();
+            if (!apiKey) {
+                throw new Error('请先输入API Key');
+            }
+            
             try {
                 const response = await fetch(DEEPSEEK_API_URL, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${DEEPSEEK_API_KEY}`
+                        'Authorization': `Bearer ${apiKey}`
                     },
                     body: JSON.stringify({
                         model: MODEL_NAME,

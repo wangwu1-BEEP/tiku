@@ -774,6 +774,15 @@
 
         <!-- 配置面板 -->
         <div class="config-panel">
+            <!-- API配置 -->
+            <div class="config-section">
+                <div class="config-label">API配置（必须）</div>
+                <input type="text" id="apiKeyInput" class="custom-input" placeholder="请输入您的DeepSeek API Key（sk-xxxxxxxxxx）" style="background: rgba(255, 245, 245, 0.8);">
+                <small style="color: #e74c3c; font-size: 12px; margin-top: 5px; display: block;">
+                    ⚠️ API Key未硬编码，请输入您自己的Key以开始使用
+                </small>
+            </div>
+            
             <!-- 知识点选择 -->
             <div class="config-section">
                 <div class="config-label">知识点选择</div>
@@ -920,8 +929,17 @@
 
     <script>
         // DeepSeek API配置
-        const API_KEY = 'sk-9ab6f9e979af4bcbb9a18044c714e379';
         const API_URL = 'https://api.deepseek.com/chat/completions';
+        
+        // 获取API Key（从输入框）
+        function getApiKey() {
+            const apiKey = document.getElementById('apiKeyInput').value.trim();
+            if (!apiKey) {
+                alert('请先输入您的DeepSeek API Key');
+                return null;
+            }
+            return apiKey;
+        }
 
         let currentTopic = '';
 
@@ -939,6 +957,11 @@
 
         // 生成完整内容
         async function generateAll() {
+            const apiKey = getApiKey();
+            if (!apiKey) {
+                return;
+            }
+            
             const topic = document.getElementById('topicInput').value || '热传导现象';
             const questionType = document.getElementById('questionType').value;
             const questionCount = parseInt(document.getElementById('questionCount').value) || 3;
@@ -985,7 +1008,7 @@ ${studentAnswer ? `学生答案：${studentAnswer}（请进行错因分析）` :
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${API_KEY}`
+                        'Authorization': `Bearer ${apiKey}`
                     },
                     body: JSON.stringify({
                         model: 'deepseek-chat',

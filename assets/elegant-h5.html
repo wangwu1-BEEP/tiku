@@ -99,89 +99,92 @@
         /* 知识点选择 */
         .topic-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            grid-template-columns: repeat(3, 1fr);
             gap: 12px;
         }
 
         .topic-btn {
-            background: rgba(142, 124, 195, 0.08);
-            border: 2px solid rgba(142, 124, 195, 0.3);
-            border-radius: 12px;
-            padding: 14px 20px;
-            font-size: 14px;
+            background: linear-gradient(135deg, rgba(142, 124, 195, 0.1), rgba(201, 169, 110, 0.1));
+            border: 1px solid rgba(142, 124, 195, 0.3);
+            border-radius: 8px;
+            padding: 12px 16px;
             color: #8e7cc3;
+            font-size: 14px;
             cursor: pointer;
             transition: all 0.3s ease;
             font-weight: 400;
-            letter-spacing: 1px;
         }
 
         .topic-btn:hover {
-            background: rgba(142, 124, 195, 0.15);
-            border-color: #8e7cc3;
+            background: linear-gradient(135deg, rgba(142, 124, 195, 0.2), rgba(201, 169, 110, 0.2));
             transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(142, 124, 195, 0.2);
+            box-shadow: 0 2px 8px rgba(142, 124, 195, 0.2);
         }
 
         .topic-btn.active {
             background: linear-gradient(135deg, #8e7cc3, #c9a96e);
-            border-color: transparent;
             color: white;
-            font-weight: 500;
+            border-color: transparent;
         }
 
-        /* 自定义输入 */
+        /* 输入框样式 */
         .custom-input {
-            background: rgba(255, 255, 255, 0.5);
-            border: 2px solid rgba(142, 124, 195, 0.2);
-            border-radius: 12px;
-            padding: 16px 20px;
-            font-size: 14px;
             width: 100%;
+            padding: 12px 16px;
+            border: 1px solid rgba(142, 124, 195, 0.3);
+            border-radius: 8px;
+            font-size: 14px;
+            background: rgba(255, 255, 255, 0.8);
             color: #2c3e50;
             transition: all 0.3s ease;
-            outline: none;
+            font-family: inherit;
         }
 
         .custom-input:focus {
+            outline: none;
             border-color: #8e7cc3;
-            background: rgba(255, 255, 255, 0.8);
-            box-shadow: 0 0 0 4px rgba(142, 124, 195, 0.1);
+            box-shadow: 0 0 0 3px rgba(142, 124, 195, 0.1);
+            background: white;
         }
 
-        /* 配置行 */
+        /* 参数配置 */
         .config-row {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             gap: 20px;
         }
 
-        .config-item {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-        }
-
         .config-item label {
-            font-size: 14px;
+            display: block;
+            font-size: 13px;
             color: #7f8c8d;
-            min-width: 70px;
+            margin-bottom: 8px;
+            font-weight: 400;
         }
 
-        select, input[type="number"] {
-            background: rgba(255, 255, 255, 0.5);
-            border: 2px solid rgba(142, 124, 195, 0.2);
+        .config-item select,
+        .config-item input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid rgba(142, 124, 195, 0.3);
             border-radius: 8px;
-            padding: 10px 16px;
             font-size: 14px;
+            background: rgba(255, 255, 255, 0.8);
             color: #2c3e50;
-            outline: none;
             transition: all 0.3s ease;
         }
 
-        select:focus, input[type="number"]:focus {
+        .config-item select:focus,
+        .config-item input[type="number"]:focus {
+            outline: none;
             border-color: #8e7cc3;
-            background: rgba(255, 255, 255, 0.8);
+            box-shadow: 0 0 0 3px rgba(142, 124, 195, 0.1);
+            background: white;
+        }
+
+        textarea.custom-input {
+            resize: vertical;
+            min-height: 80px;
         }
 
         /* 操作按钮 */
@@ -189,55 +192,38 @@
             display: flex;
             gap: 20px;
             justify-content: center;
-            margin-top: 40px;
+            margin-top: 30px;
         }
 
         .btn-primary {
             background: linear-gradient(135deg, #8e7cc3, #c9a96e);
-            border: none;
-            border-radius: 12px;
-            padding: 16px 40px;
-            font-size: 16px;
             color: white;
+            border: none;
+            padding: 16px 40px;
+            border-radius: 12px;
+            font-size: 16px;
             cursor: pointer;
             transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(142, 124, 195, 0.3);
+            letter-spacing: 1px;
             font-weight: 500;
-            letter-spacing: 2px;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .btn-primary::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
-            transition: left 0.5s ease;
-        }
-
-        .btn-primary:hover::before {
-            left: 100%;
         }
 
         .btn-primary:hover {
             transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(142, 124, 195, 0.3);
+            box-shadow: 0 6px 20px rgba(142, 124, 195, 0.4);
         }
 
         .btn-secondary {
-            background: rgba(255, 255, 255, 0.5);
-            border: 2px solid rgba(142, 124, 195, 0.3);
-            border-radius: 12px;
-            padding: 16px 40px;
-            font-size: 16px;
+            background: transparent;
             color: #8e7cc3;
+            border: 2px solid rgba(142, 124, 195, 0.5);
+            padding: 14px 30px;
+            border-radius: 12px;
+            font-size: 15px;
             cursor: pointer;
             transition: all 0.3s ease;
-            font-weight: 500;
-            letter-spacing: 2px;
+            letter-spacing: 1px;
         }
 
         .btn-secondary:hover {
@@ -246,28 +232,30 @@
             transform: translateY(-2px);
         }
 
-        /* 结果展示 */
+        /* 结果展示区域 */
         .result-container {
-            margin-top: 40px;
+            display: grid;
+            gap: 30px;
         }
 
         .result-card {
             background: rgba(255, 255, 255, 0.95);
             border-radius: 16px;
             padding: 30px 40px;
-            margin-bottom: 30px;
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            backdrop-filter: blur(10px);
             border: 1px solid rgba(255, 255, 255, 0.8);
-            animation: fadeInUp 0.6s ease-out;
+            animation: fadeInUp 0.8s ease-out;
+            animation-fill-mode: both;
         }
 
         .result-header {
             display: flex;
-            align-items: center;
             justify-content: space-between;
+            align-items: center;
             margin-bottom: 25px;
-            padding-bottom: 20px;
-            border-bottom: 1px solid rgba(142, 124, 195, 0.1);
+            padding-bottom: 15px;
+            border-bottom: 2px solid rgba(142, 124, 195, 0.1);
         }
 
         .result-title {
@@ -278,27 +266,35 @@
         }
 
         .result-number {
-            background: linear-gradient(135deg, #8e7cc3, #c9a96e);
-            color: white;
-            border-radius: 20px;
-            padding: 6px 16px;
-            font-size: 12px;
+            font-size: 14px;
+            color: #c9a96e;
             font-weight: 500;
         }
 
         .result-content {
-            color: #2c3e50;
-            font-size: 15px;
-            line-height: 2;
+            color: #34495e;
+            line-height: 1.9;
         }
 
         .result-content p {
             margin-bottom: 15px;
+            font-size: 15px;
         }
 
         .result-content strong {
-            color: #c9a96e;
+            color: #8e7cc3;
             font-weight: 500;
+            display: block;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .result-content .content-text {
+            padding-left: 15px;
+            color: #2c3e50;
+            white-space: pre-wrap;
+            line-height: 1.8;
+            font-size: 15px;
         }
 
         /* 题目卡片 */
@@ -546,7 +542,7 @@ ${studentAnswer ? `学生答案：${studentAnswer}（请进行错因分析）` :
    【变式】3道针对性变式练习题
 
 2. 使用具象比喻，如"热量像小旅行家"
-3. 隿到错误答案时，进行精准错因分析
+3. 随到错误答案时，进行精准错因分析
 4. 输出格式清晰，便于教学使用
 
 请严格按照以下格式输出：
@@ -592,37 +588,21 @@ ${studentAnswer ? `学生答案：${studentAnswer}（请进行错因分析）` :
             }
         }
 
-        // 显示优雅的结果
+        // 显示优雅的结果（修复版）
         function displayElegantResults(result, questionCount) {
             hideLoading();
             
             const container = document.getElementById('resultContainer');
             container.innerHTML = '';
 
-            const questions = result.split(/题目\d+：/).filter(q => q.trim());
+            // 使用更智能的分割方式
+            const questions = parseQuestions(result);
 
             questions.forEach((question, index) => {
-                if (question.trim()) {
+                if (question && Object.keys(question).length > 0) {
                     const card = document.createElement('div');
                     card.className = 'result-card question-card';
                     card.style.animationDelay = `${index * 0.1}s`;
-
-                    const sections = {
-                        '【题目】': '',
-                        '【答案】': '',
-                        '【解析】': '',
-                        '【讲评】': '',
-                        '【建议】': '',
-                        '【变式】': ''
-                    };
-
-                    question.split('\n').forEach(line => {
-                        for (let key in sections) {
-                            if (line.includes(key)) {
-                                sections[key] = line.replace(key, '').trim();
-                            }
-                        }
-                    });
 
                     let cardContent = `
                         <div class="result-header">
@@ -632,30 +612,60 @@ ${studentAnswer ? `学生答案：${studentAnswer}（请进行错因分析）` :
                         <div class="result-content">
                     `;
 
-                    if (sections['【题目】']) {
-                        cardContent += `<p><strong>题目：</strong>${sections['【题目】']}</p>`;
-                    }
-                    if (sections['【答案】']) {
-                        cardContent += `<p><strong>答案：</strong>${sections['【答案】']}</p>`;
-                    }
-                    if (sections['【解析】']) {
-                        cardContent += `<p><strong>解析：</strong>${sections['【解析】']}</p>`;
-                    }
-                    if (sections['【讲评】']) {
-                        cardContent += `<p><strong>讲评：</strong>${sections['【讲评】']}</p>`;
-                    }
-                    if (sections['【建议】']) {
-                        cardContent += `<p><strong>教学建议：</strong>${sections['【建议】']}</p>`;
-                    }
-                    if (sections['【变式】']) {
-                        cardContent += `<p><strong>变式练习：</strong>${sections['【变式】']}</p>`;
-                    }
+                    // 按顺序显示各个部分
+                    const sections = [
+                        { key: '题目', label: '题目' },
+                        { key: '答案', label: '答案' },
+                        { key: '解析', label: '解析' },
+                        { key: '讲评', label: '讲评建议' },
+                        { key: '建议', label: '教学建议' },
+                        { key: '变式', label: '变式练习' }
+                    ];
+
+                    sections.forEach(section => {
+                        if (question[section.key]) {
+                            cardContent += `
+                                <p>
+                                    <strong>${section.label}：</strong>
+                                    <div class="content-text">${question[section.key]}</div>
+                                </p>
+                            `;
+                        }
+                    });
 
                     cardContent += '</div>';
                     card.innerHTML = cardContent;
                     container.appendChild(card);
                 }
             });
+        }
+
+        // 智能解析题目内容（修复版）
+        function parseQuestions(result) {
+            const questions = [];
+            const questionRegex = /题目(\d+)：([\s\S]*?)(?=题目\d+：|$)/g;
+            
+            let match;
+            while ((match = questionRegex.exec(result)) !== null) {
+                const questionNumber = match[1];
+                const questionContent = match[2];
+                
+                const sections = {};
+                const sectionRegex = /【(.*?)】([\s\S]*?)(?=【|$)/g;
+                
+                let sectionMatch;
+                while ((sectionMatch = sectionRegex.exec(questionContent)) !== null) {
+                    const sectionKey = sectionMatch[1];
+                    const sectionContent = sectionMatch[2].trim();
+                    sections[sectionKey] = sectionContent;
+                }
+                
+                if (Object.keys(sections).length > 0) {
+                    questions.push(sections);
+                }
+            }
+            
+            return questions;
         }
 
         // 清空结果

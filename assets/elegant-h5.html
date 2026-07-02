@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智慧题库 · 教科版五年级科学</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', -apple-system, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8ecef 100%);
+            color: #2c3e50;
+            line-height: 1.8;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* 标题区域 */
+        .header {
+            text-align: center;
+            margin-bottom: 60px;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        .header h1 {
+            font-size: 42px;
+            font-weight: 300;
+            color: #1a1a1a;
+            letter-spacing: 8px;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .header h1::after {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, #8e7cc3, #c9a96e);
+            margin: 20px auto 0;
+        }
+
+        .header .subtitle {
+            font-size: 16px;
+            color: #7f8c8d;
+            font-weight: 300;
+            letter-spacing: 2px;
+        }
+
+        /* 配置面板 */
+        .config-panel {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 16px;
+            padding: 40px;
+            margin-bottom: 40px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+        }
+
+        .config-section {
+            margin-bottom: 30px;
+        }
+
+        .config-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .config-label {
+            font-size: 14px;
+            color: #8e7cc3;
+            margin-bottom: 15px;
+            font-weight: 500;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+        }
+
+        .config-label::before {
+            content: '';
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            background: #c9a96e;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+
+        /* 知识点选择 */
+        .topic-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 12px;
+        }
+
+        .topic-btn {
+            background: rgba(142, 124, 195, 0.08);
+            border: 2px solid rgba(142, 124, 195, 0.3);
+            border-radius: 12px;
+            padding: 14px 20px;
+            font-size: 14px;
+            color: #8e7cc3;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 400;
+            letter-spacing: 1px;
+        }
+
+        .topic-btn:hover {
+            background: rgba(142, 124, 195, 0.15);
+            border-color: #8e7cc3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(142, 124, 195, 0.2);
+        }
+
+        .topic-btn.active {
+            background: linear-gradient(135deg, #8e7cc3, #c9a96e);
+            border-color: transparent;
+            color: white;
+            font-weight: 500;
+        }
+
+        /* 自定义输入 */
+        .custom-input {
+            background: rgba(255, 255, 255, 0.5);
+            border: 2px solid rgba(142, 124, 195, 0.2);
+            border-radius: 12px;
+            padding: 16px 20px;
+            font-size: 14px;
+            width: 100%;
+            color: #2c3e50;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .custom-input:focus {
+            border-color: #8e7cc3;
+            background: rgba(255, 255, 255, 0.8);
+            box-shadow: 0 0 0 4px rgba(142, 124, 195, 0.1);
+        }
+
+        /* 配置行 */
+        .config-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .config-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .config-item label {
+            font-size: 14px;
+            color: #7f8c8d;
+            min-width: 70px;
+        }
+
+        select, input[type="number"] {
+            background: rgba(255, 255, 255, 0.5);
+            border: 2px solid rgba(142, 124, 195, 0.2);
+            border-radius: 8px;
+            padding: 10px 16px;
+            font-size: 14px;
+            color: #2c3e50;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        select:focus, input[type="number"]:focus {
+            border-color: #8e7cc3;
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        /* 操作按钮 */
+        .action-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 40px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #8e7cc3, #c9a96e);
+            border: none;
+            border-radius: 12px;
+            padding: 16px 40px;
+            font-size: 16px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn-primary:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(142, 124, 195, 0.3);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.5);
+            border: 2px solid rgba(142, 124, 195, 0.3);
+            border-radius: 12px;
+            padding: 16px 40px;
+            font-size: 16px;
+            color: #8e7cc3;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            letter-spacing: 2px;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(142, 124, 195, 0.1);
+            border-color: #8e7cc3;
+            transform: translateY(-2px);
+        }
+
+        /* 结果展示 */
+        .result-container {
+            margin-top: 40px;
+        }
+
+        .result-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 16px;
+            padding: 30px 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .result-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(142, 124, 195, 0.1);
+        }
+
+        .result-title {
+            font-size: 18px;
+            color: #8e7cc3;
+            font-weight: 500;
+            letter-spacing: 2px;
+        }
+
+        .result-number {
+            background: linear-gradient(135deg, #8e7cc3, #c9a96e);
+            color: white;
+            border-radius: 20px;
+            padding: 6px 16px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .result-content {
+            color: #2c3e50;
+            font-size: 15px;
+            line-height: 2;
+        }
+
+        .result-content p {
+            margin-bottom: 15px;
+        }
+
+        .result-content strong {
+            color: #c9a96e;
+            font-weight: 500;
+        }
+
+        /* 题目卡片 */
+        .question-card {
+            background: linear-gradient(135deg, rgba(142, 124, 195, 0.05), rgba(201, 169, 110, 0.05));
+            border-left: 4px solid #c9a96e;
+        }
+
+        .answer-card {
+            background: linear-gradient(135deg, rgba(142, 124, 195, 0.05), rgba(142, 124, 195, 0.08));
+            border-left: 4px solid #8e7cc3;
+        }
+
+        /* 加载动画 */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.95);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .loading-content {
+            text-align: center;
+        }
+
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 3px solid rgba(142, 124, 195, 0.2);
+            border-top-color: #8e7cc3;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        .loading-text {
+            color: #8e7cc3;
+            font-size: 16px;
+            letter-spacing: 2px;
+        }
+
+        /* 错误提示 */
+        .error-message {
+            background: rgba(231, 76, 60, 0.1);
+            border: 1px solid rgba(231, 76, 60, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            color: #e74c3c;
+            margin-top: 20px;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        /* 动画 */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            body {
+                padding: 20px 15px;
+            }
+
+            .header h1 {
+                font-size: 28px;
+                letter-spacing: 4px;
+            }
+
+            .config-row {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .topic-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .action-buttons {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .btn-primary, .btn-secondary {
+                width: 100%;
+            }
+
+            .result-card {
+                padding: 20px 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 标题区域 -->
+        <div class="header">
+            <h1>智慧题库系统</h1>
+            <div class="subtitle">教科版五年级下册 · 第四单元《热》</div>
+        </div>
+
+        <!-- 配置面板 -->
+        <div class="config-panel">
+            <!-- 知识点选择 -->
+            <div class="config-section">
+                <div class="config-label">知识点选择</div>
+                <div class="topic-grid">
+                    <button class="topic-btn" onclick="selectTopic('热传导现象')">热传导现象</button>
+                    <button class="topic-btn" onclick="selectTopic('热对流实验')">热对流实验</button>
+                    <button class="topic-btn" onclick="selectTopic('热辐射应用')">热辐射应用</button>
+                    <button class="topic-btn" onclick="selectTopic('保温与散热')">保温与散热</button>
+                    <button class="topic-btn" onclick="selectTopic('良导体与不良导体')">良导体与不良导体</button>
+                    <button class="topic-btn" onclick="selectTopic('生活中的热现象')">生活中的热现象</button>
+                </div>
+                <div style="margin-top: 15px;">
+                    <input type="text" id="topicInput" class="custom-input" placeholder="自定义知识点..." value="热传导现象">
+                </div>
+            </div>
+
+            <!-- 参数配置 -->
+            <div class="config-section">
+                <div class="config-row">
+                    <div class="config-item">
+                        <label>题型偏好</label>
+                        <select id="questionType">
+                            <option value="选择题">选择题</option>
+                            <option value="填空题">填空题</option>
+                            <option value="实验设计题">实验设计题</option>
+                            <option value="简答题">简答题</option>
+                        </select>
+                    </div>
+                    <div class="config-item">
+                        <label>题目数量</label>
+                        <input type="number" id="questionCount" min="1" max="10" value="3">
+                    </div>
+                    <div class="config-item">
+                        <label>难度配比</label>
+                        <select id="difficultyRatio">
+                            <option value="基础为主">基础为主</option>
+                            <option value="均衡分配">均衡分配</option>
+                            <option value="进阶为主">进阶为主</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 学生答案（可选） -->
+            <div class="config-section">
+                <div class="config-label">学生答案（可选，用于错因分析）</div>
+                <textarea id="studentAnswer" class="custom-input" rows="3" placeholder="如需错因分析，请输入学生答案..."></textarea>
+            </div>
+
+            <!-- 操作按钮 -->
+            <div class="action-buttons">
+                <button class="btn-primary" onclick="generateAll()">✦ 完整生成</button>
+                <button class="btn-secondary" onclick="clearResults()">✧ 清空结果</button>
+            </div>
+        </div>
+
+        <!-- 结果展示区域 -->
+        <div id="resultContainer" class="result-container"></div>
+    </div>
+
+    <!-- 加载动画 -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <div class="loading-text">正在智能生成中...</div>
+        </div>
+    </div>
+
+    <script>
+        // DeepSeek API配置
+        const API_KEY = 'sk-9ab6f9e979af4bcbb9a18044c714e379';
+        const API_URL = 'https://api.deepseek.com/chat/completions';
+
+        let currentTopic = '';
+
+        // 选择知识点
+        function selectTopic(topic) {
+            currentTopic = topic;
+            document.getElementById('topicInput').value = topic;
+            
+            // 更新按钮状态
+            document.querySelectorAll('.topic-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        // 生成完整内容
+        async function generateAll() {
+            const topic = document.getElementById('topicInput').value || '热传导现象';
+            const questionType = document.getElementById('questionType').value;
+            const questionCount = parseInt(document.getElementById('questionCount').value) || 3;
+            const difficultyRatio = document.getElementById('difficultyRatio').value;
+            const studentAnswer = document.getElementById('studentAnswer').value;
+
+            showLoading();
+
+            const prompt = `作为小学科学教育专家，请为教科版五年级下册第四单元《热》生成${questionCount}道完整的教学内容。
+
+知识点：${topic}
+题型：${questionType}
+难度配比：${difficultyRatio}
+${studentAnswer ? `学生答案：${studentAnswer}（请进行错因分析）` : '无需错因分析'}
+
+要求：
+1. 每道题目必须包含5个部分：
+   【题目】符合五年级认知水平，情境贴近生活
+   【答案】标准答案
+   【解析】用儿童化语言解释，避免抽象术语
+   【讲评】温和引导型，使用"肯定亮点+关键疑问+启发提示"话术
+   【建议】给教师的教学建议，含实验设计
+   【变式】3道针对性变式练习题
+
+2. 使用具象比喻，如"热量像小旅行家"
+3. 隿到错误答案时，进行精准错因分析
+4. 输出格式清晰，便于教学使用
+
+请严格按照以下格式输出：
+
+题目1：
+【题目】内容
+【答案】内容
+【解析】内容
+【讲评】内容
+【建议】内容
+【变式】内容
+
+题目2：
+...`;
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${API_KEY}`
+                    },
+                    body: JSON.stringify({
+                        model: 'deepseek-chat',
+                        messages: [{ role: 'user', content: prompt }],
+                        temperature: 0.7,
+                        max_tokens: 10000
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`API调用失败: ${response.status}`);
+                }
+
+                const data = await response.json();
+                const result = data.choices[0].message.content;
+
+                displayElegantResults(result, questionCount);
+
+            } catch (error) {
+                hideLoading();
+                showErrorMessage(error.message);
+            }
+        }
+
+        // 显示优雅的结果
+        function displayElegantResults(result, questionCount) {
+            hideLoading();
+            
+            const container = document.getElementById('resultContainer');
+            container.innerHTML = '';
+
+            const questions = result.split(/题目\d+：/).filter(q => q.trim());
+
+            questions.forEach((question, index) => {
+                if (question.trim()) {
+                    const card = document.createElement('div');
+                    card.className = 'result-card question-card';
+                    card.style.animationDelay = `${index * 0.1}s`;
+
+                    const sections = {
+                        '【题目】': '',
+                        '【答案】': '',
+                        '【解析】': '',
+                        '【讲评】': '',
+                        '【建议】': '',
+                        '【变式】': ''
+                    };
+
+                    question.split('\n').forEach(line => {
+                        for (let key in sections) {
+                            if (line.includes(key)) {
+                                sections[key] = line.replace(key, '').trim();
+                            }
+                        }
+                    });
+
+                    let cardContent = `
+                        <div class="result-header">
+                            <div class="result-title">题目 ${index + 1}</div>
+                            <div class="result-number">${questionCount}道完整生成</div>
+                        </div>
+                        <div class="result-content">
+                    `;
+
+                    if (sections['【题目】']) {
+                        cardContent += `<p><strong>题目：</strong>${sections['【题目】']}</p>`;
+                    }
+                    if (sections['【答案】']) {
+                        cardContent += `<p><strong>答案：</strong>${sections['【答案】']}</p>`;
+                    }
+                    if (sections['【解析】']) {
+                        cardContent += `<p><strong>解析：</strong>${sections['【解析】']}</p>`;
+                    }
+                    if (sections['【讲评】']) {
+                        cardContent += `<p><strong>讲评：</strong>${sections['【讲评】']}</p>`;
+                    }
+                    if (sections['【建议】']) {
+                        cardContent += `<p><strong>教学建议：</strong>${sections['【建议】']}</p>`;
+                    }
+                    if (sections['【变式】']) {
+                        cardContent += `<p><strong>变式练习：</strong>${sections['【变式】']}</p>`;
+                    }
+
+                    cardContent += '</div>';
+                    card.innerHTML = cardContent;
+                    container.appendChild(card);
+                }
+            });
+        }
+
+        // 清空结果
+        function clearResults() {
+            document.getElementById('resultContainer').innerHTML = '';
+        }
+
+        // 显示加载
+        function showLoading() {
+            document.getElementById('loadingOverlay').style.display = 'flex';
+        }
+
+        // 隐藏加载
+        function hideLoading() {
+            document.getElementById('loadingOverlay').style.display = 'none';
+        }
+
+        // 显示错误
+        function showErrorMessage(message) {
+            const container = document.getElementById('resultContainer');
+            container.innerHTML = `
+                <div class="error-message">
+                    <strong>生成失败：</strong>${message}<br>
+                    <small>请检查API Key是否正确或账户余额</small>
+                </div>
+            `;
+        }
+
+        // 页面加载完成
+        document.addEventListener('DOMContentLoaded', function() {
+            selectTopic('热传导现象');
+        });
+    </script>
+</body>
+</html>
